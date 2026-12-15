@@ -34,3 +34,8 @@ The constants (cushion bounce, cloth speed, deflection) are estimates for a tour
 
 - Practice drills: bank shots, diamond-system exercises.
 - Port the engine to Unity (C#) for iOS and Android builds.
+
+## Full screen on phones
+- **Android (Chrome):** Menu > Full screen > Enter full screen (it also locks landscape), or Install app / Add to Home screen to always start full screen.
+- **iPhone (Safari):** Safari cannot hide its toolbar from a web page. Tap Share > Add to Home Screen and open the game from that icon.
+The web app manifest and icons need the game to be served over a real URL (for example GitHub Pages).
