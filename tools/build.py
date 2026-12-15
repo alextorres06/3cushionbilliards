@@ -4,7 +4,8 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 src = open(os.path.join(root, 'src', 'game.html')).read()
 phys = open(os.path.join(root, 'src', 'physics.js')).read()
 phys = re.sub(r"if \(typeof module.*\n?", "", phys)
-out = src.replace('/*PHYSICS*/', phys)
+i18n = open(os.path.join(root, 'src', 'i18n.js')).read()
+out = src.replace('/*I18N*/', i18n).replace('/*PHYSICS*/', phys)
 i = out.index('<div class="app"')
 head, body = out[:i], out[i:]
 html = ('<!DOCTYPE html>\n<html lang="en"><head>\n<meta charset="utf-8">\n'
