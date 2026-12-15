@@ -27,12 +27,11 @@ a { color: inherit; }
 .hero { position: relative; aspect-ratio: 4 / 5; max-height: 92svh; width: 100%; overflow: hidden; background: #0d1a22; }
 .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%; background: linear-gradient(to top, var(--bg), rgba(10,17,24,0)); pointer-events: none; }
-h1 { margin: 0 0 18px; font: 400 clamp(34px, 11.2vw, 64px)/1 var(--sign); letter-spacing: .01em; text-transform: uppercase; color: #fff1d6;
+h1 { margin: 0 0 22px; font: 400 clamp(34px, 11.2vw, 64px)/1 var(--sign); letter-spacing: .01em; text-transform: uppercase; color: #fff1d6;
   text-shadow: 0 0 6px rgba(255,179,71,.85), 0 0 22px rgba(255,95,162,.55), 0 3px 0 rgba(0,0,0,.45); }
 h1 span { display: block; }
 
 .intro { max-width: 880px; margin: 0 auto; padding: 2px max(20px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
-.lead { margin: 0 0 20px; font-size: clamp(17px, 4.6vw, 21px); line-height: 1.5; color: var(--ink); max-width: 34em; }
 .play { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 420px;
   background: var(--lamp); color: var(--lamp-ink); text-decoration: none; border-radius: 14px; padding: 16px 26px;
   font: 400 clamp(24px, 6vw, 30px)/1 var(--sign); letter-spacing: .06em; text-transform: uppercase;
@@ -224,13 +223,12 @@ h1 span { display: block; }
 
   <section class="intro">
     <h1><span>Garage</span> <span>Billiards</span></h1>
-    <p class="lead">Three-cushion practice with real spin, real cushions and a shot report in diamonds. Take your diamond system from the garage to the club.</p>
     <a class="play" href="play.html">Play</a>
-    <p class="hint">Best on a phone held upright.</p>
+    <p class="hint">Turn your phone sideways to play.</p>
     <ul class="feats">
       <li><h2>Real spin</h2><p>English, draw and follow carry through every cushion and ball, the way they do on a real table.</p></li>
       <li><h2>Diamond report</h2><p>Each cushion contact is listed in diamonds, so you can check your system against what happened.</p></li>
-      <li><h2>Built for thumbs</h2><p>A big upright table, drag to aim, and one-handed controls for tip, power and shoot.</p></li>
+      <li><h2>Built for thumbs</h2><p>A full-screen landscape table, drag to aim, and thumb controls for tip, power and shoot.</p></li>
     </ul>
     <p class="foot">Garage Billiards. A three-cushion practice game.</p>
   </section>

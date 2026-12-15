@@ -3,16 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play | Garage Billiards</title>
-<meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Works with touch on phones. Similar to a billiards simulator or carom practice game.">
+<meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Plays in landscape on phones with touch controls. Similar to a billiards simulator or carom practice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: table on the left (rotated upright on phones), controls in a column beside it, drills and the shot report below. */
+/* One fixed landscape screen: the table fills the left, a slim control column sits on the right.
+   Practice options and the shot report live in a slide-over menu so nothing scrolls. */
 :root {
   --bg: #eef1f4; --panel: #ffffff; --ink: #14202b; --muted: #526272; --line: #d3dbe2;
   --chip: #e3e9ee; --accent: #8a6410; --accent-ink: #ffffff; --good: #166c45; --bad: #a53d28;
-  --focus: #1f6fb0;
+  --focus: #1f6fb0; --ctl: clamp(128px, 14vw, 240px);
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --text: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -30,79 +31,75 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 14px; line-height: 1.45;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 14px; line-height: 1.4; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
-.home { color: var(--muted); text-decoration: none; font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 8px 4px; }
-.home:hover { color: var(--ink); }
-.stats { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
-.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; min-width: 62px; }
-.stat b { display: block; font: 700 18px/1.1 var(--display); letter-spacing: .02em; }
-.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; align-items: start; }
-.tablecol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.tablewrap { position: relative; border-radius: 10px; overflow: hidden; line-height: 0; background: #2d1a10; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl); grid-template-rows: minmax(0, 1fr); gap: 8px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.tablecell { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.tablewrap { position: relative; border-radius: 8px; overflow: hidden; line-height: 0; background: #2d1a10; flex: none; }
 #table { display: block; touch-action: none; cursor: crosshair; }
 
-.fine { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-.fine label { font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.fine output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 7.5em; text-align: right; font-size: 13px; }
-input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); height: 28px; }
-
-.status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chip.ok { background: color-mix(in srgb, var(--good) 22%, var(--chip)); color: var(--ink); }
+.fine { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.6em auto; align-items: center; gap: 8px; flex: none; min-height: 30px; }
+.fine input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); height: 26px; margin: 0; }
+.fine output { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; text-align: right; }
+.status { display: flex; gap: 4px; align-items: center; }
+.chip { background: var(--chip); border-radius: 999px; padding: 2px 8px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip.ok { background: color-mix(in srgb, var(--good) 22%, var(--chip)); }
 .chip.ok::before { content: "\2713\00a0"; color: var(--good); font-weight: 700; }
-.skip { margin-left: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+.skip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
 
-.controls { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; }
-.power { position: relative; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
-.power.v { width: 36px; align-self: center; flex: 1; min-height: 150px; }
-.power.h { height: 34px; }
-.power .fill { position: absolute; background: linear-gradient(var(--dir, to top), color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
-.power.v .fill { left: 0; right: 0; bottom: 0; }
-.power.h .fill { left: 0; top: 0; bottom: 0; }
-.power .tick { position: absolute; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.power.v .tick { left: 0; right: 0; height: 1px; }
-.power.h .tick { top: 0; bottom: 0; width: 1px; }
-.pwrlabel { text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.pwrlabel b { display: block; color: var(--ink); font: 700 20px/1.1 var(--display); letter-spacing: .02em; }
+.controls { display: flex; gap: 6px; min-width: 0; min-height: 0; }
+.pcol { width: 46px; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.ttl { font: 700 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; white-space: nowrap; }
+.power { position: relative; flex: 1; width: 30px; min-height: 70px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
+.power .fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
+.power .tick { position: absolute; left: 0; right: 0; height: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+#pwrNum { font: 700 16px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
-.english { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bcol { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.nav { display: flex; gap: 6px; justify-content: space-between; }
+.icon { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center;
+  text-decoration: none; color: var(--ink); font-size: 19px; line-height: 1; padding: 0; }
+.score { text-align: center; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.english { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .english canvas { touch-action: none; border-radius: 50%; cursor: pointer; }
-.english .read { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; min-height: 2.6em; }
-.shoot { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 8px; font: 700 20px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.english .read { display: none; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 10px; padding: 2px; }
+.shoot { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 10px 4px; font: 700 17px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
 .shoot:disabled { opacity: .45; cursor: default; }
-.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 11px; padding: 2px; }
 
-.result { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left-width: 5px;
-  border-radius: 12px; padding: 10px 14px; }
+/* Shot result: sits on the table, only after a shot */
+.result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 360px); line-height: 1.35;
+  background: color-mix(in srgb, var(--panel) 93%, transparent); color: var(--ink); border: 1px solid var(--line); border-left-width: 5px;
+  border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
 .result.good { border-left-color: var(--good); } .result.bad { border-left-color: var(--bad); }
-.result h2 { margin: 0; font: 700 26px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.result h2 { margin: 0; font: 700 24px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
 .result.good h2 { color: var(--good); } .result.bad h2 { color: var(--bad); }
-.result p { margin: 4px 0 10px; font-size: 13px; }
+.result p { margin: 4px 0 8px; font-size: 12px; }
 .result .btns { display: flex; gap: 8px; }
-.result .btns button { flex: 1; border-radius: 8px; padding: 8px 6px; border: 1px solid var(--line); background: var(--chip); font-weight: 600; }
+.result .btns button { flex: 1; border-radius: 8px; padding: 7px 6px; border: 1px solid var(--line); background: var(--chip); font-weight: 600; font-size: 13px; }
 .result .btns button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+/* Menu slide-over */
+.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(5, 10, 16, .6); display: flex; justify-content: flex-end; }
+.sheet .inner { width: min(500px, 100%); height: 100%; overflow: auto; background: var(--bg); display: flex; flex-direction: column; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) 12px; -webkit-user-select: text; user-select: text; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; }
+.sheet h2 { margin: 0; font: 700 20px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.stats { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
+.stat { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+.stat b { display: block; font: 700 18px/1.1 var(--display); }
+.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .panel h3 { margin: 0 0 8px; font: 700 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn { background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
-.toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; user-select: none; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .toggle input { accent-color: var(--accent); margin: 0; width: 16px; height: 16px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; background: var(--chip); padding: 7px 12px; }
@@ -112,76 +109,75 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
 .report .n { font: 700 14px var(--display); color: var(--accent); text-align: center; }
 .report .empty { display: block; }
 .report .empty, .note { color: var(--muted); font-size: 12px; }
-.report b { font-variant-numeric: tabular-nums; }
 
-@media (min-width: 760px) {
-  .stage { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
-  .controls { gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .power.v { display: none; } .power.h { display: block; }
-  .pwrlabel b { font-size: 26px; }
-  .english .read { font-size: 12px; }
+/* Portrait phones: ask for landscape */
+.rotate { display: none; position: fixed; inset: 0; z-index: 50; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; }
+.rotate .phone { width: 46px; height: 80px; border: 4px solid var(--ink); border-radius: 10px; position: relative; animation: turn 2.4s ease-in-out infinite; }
+.rotate .phone::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--ink); }
+.rotate p { margin: 0; font: 700 24px/1.15 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.rotate a { color: var(--muted); font-size: 13px; }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { .rotate { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .rotate .phone { animation: none; transform: rotate(-90deg); } }
+
+/* Larger screens get roomier controls */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .pcol { width: 58px; } .power { width: 36px; } #pwrNum { font-size: 20px; } .ttl { font-size: 13px; }
+  .icon { width: 40px; height: 40px; } .score { font-size: 13px; }
+  .english .read { display: block; } .shoot { font-size: 24px; padding: 14px 4px; }
+  .chip { font-size: 12px; } .fine output { font-size: 13px; }
 }
-@media (max-width: 759px) {
-  body { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
-  .wrap { gap: 8px; }
-  .stage { grid-template-columns: minmax(0, 1fr) 70px; gap: 6px; }
-  .tablewrap { border-radius: 8px; }
-  .controls { gap: 8px; }
-  .power.h { display: none; }
-  .power.v { width: 30px; min-height: 120px; }
-  .pwrlabel { font-size: 10px; } .pwrlabel b { font-size: 15px; }
-  #pwrKmh { display: none; }
-  .english .read { font-size: 10px; min-height: 2.6em; }
-  .shoot { font-size: 15px; padding: 11px 0; letter-spacing: .04em; }
-  .fine { grid-template-columns: 1fr; gap: 2px; } .fine output { text-align: left; }
-  .stat { min-width: 54px; padding: 3px 8px; } .stat b { font-size: 16px; }
-}
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="home" href="index.html">‹ Home</a>
-    <div class="stats" aria-label="Session stats">
-      <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
-      <div class="stat"><b id="sRun">0</b><span>Run</span></div>
-      <div class="stat"><b id="sBest">0</b><span>Best run</span></div>
-    </div>
-  </header>
-
-  <main class="stage" id="stage">
-    <div class="tablecol">
-      <div class="tablewrap" id="tablewrap">
-        <canvas id="table" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
-      </div>
+<div class="app" id="app">
+  <section class="tablecell" id="tablecell">
+    <div class="tablewrap" id="tablewrap">
+      <canvas id="table" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
       <div class="result" id="result" hidden role="status">
         <h2 id="rTitle"></h2><p id="rText"></p>
         <div class="btns"><button id="rRetry">Retry shot</button><button id="rNext" class="primary">Next shot</button></div>
       </div>
-      <div class="status"><span id="status" aria-live="polite" style="display:contents"></span><button class="skip" id="skip" hidden>Skip to end</button></div>
-      <div class="fine">
-        <label for="fine">Fine aim</label>
-        <input id="fine" type="range" min="-3" max="3" step="0.01" value="0">
-        <output id="aimOut" for="fine"></output>
-      </div>
     </div>
+    <div class="fine" id="finerow">
+      <div class="status"><span id="status" aria-live="polite" style="display:contents"></span></div>
+      <input id="fine" type="range" min="-3" max="3" step="0.01" value="0" aria-label="Fine aim">
+      <output id="aimOut" for="fine"></output>
+      <button class="skip" id="skip" hidden>Skip</button>
+    </div>
+  </section>
 
-    <aside class="controls" aria-label="Shot controls">
-      <div class="power v" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
-      <div class="pwrlabel"><b id="pwrNum"></b><span id="pwrKmh"></span></div>
-      <div class="power h" id="powerH" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+  <aside class="controls" aria-label="Shot controls">
+    <div class="pcol">
+      <span class="ttl">Power</span>
+      <div class="power" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+      <b id="pwrNum">38%</b>
+    </div>
+    <div class="bcol" id="bcol">
+      <div class="nav">
+        <a class="icon" href="index.html" aria-label="Home">‹</a>
+        <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
+      </div>
+      <div class="score" id="score"></div>
       <div class="english">
         <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
         <div class="read" id="engRead"></div>
         <button class="link" id="engCenter">Centre hit</button>
       </div>
       <button class="shoot" id="shoot">Shoot</button>
-    </aside>
-  </main>
+    </div>
+  </aside>
+</div>
 
-  <div class="panels">
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="Menu">
+  <div class="inner">
+    <header><h2>Menu</h2><button class="btn" id="sheetClose">Close</button></header>
+    <div class="stats" aria-label="Session stats">
+      <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
+      <div class="stat"><b id="sRun">0</b><span>Run</span></div>
+      <div class="stat"><b id="sBest">0</b><span>Best run</span></div>
+    </div>
     <section class="panel">
       <h3>Practice</h3>
       <div class="row" style="margin-bottom:10px">
@@ -201,7 +197,7 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
           <button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button>
         </div>
       </div>
-      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim, then trim with Fine aim. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
+      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim, then trim with the slider under it. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
     </section>
     <section class="panel">
       <h3>Shot report</h3>
@@ -210,6 +206,8 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
     </section>
   </div>
 </div>
+
+<div class="rotate" role="alert"><div class="phone"></div><p>Turn your phone sideways to play</p><a href="index.html">Back to home</a></div>
 
 <script>
 /* Three-cushion billiards physics. SI units. x right, y up, z up from the cloth.
@@ -416,7 +414,7 @@ const Physics = (() => {
   const TONES = [['#ffffff', '#efeadb', '#b9b39e'], ['#fff1a8', '#f0c22b', '#a07808'], ['#ff927a', '#c63a24', '#751808']];
   const DOTCOL = ['#3b4a63', '#6b4e00', '#f6d6cf'];
   const WALL = { left: 'left short rail', right: 'right short rail', bottom: 'bottom long rail', top: 'top long rail' };
-  const MARGIN_WIDE = 0.13, MARGIN_PORTRAIT = 0.105;
+  const MARGIN = 0.105;
   const DOTS = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
     [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
 
@@ -449,29 +447,28 @@ const Physics = (() => {
     hideResult(); updateStatus(); updateAimOut(); dirty = true;
   }
 
-  /* ---------- view ---------- */
-  const mqWide = window.matchMedia('(min-width: 760px)');
-  let V = { portrait: false, s: 1, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
+  /* ---------- view: always landscape, sized to fit the screen ---------- */
+  let V = { s: 1, m: MARGIN, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
   let dirty = true;
   function layout() {
-    const wrap = $('tablewrap');
-    const col = wrap.parentElement.clientWidth;
-    if (!col) return;
-    const portrait = !mqWide.matches;
-    const M = portrait ? MARGIN_PORTRAIT : MARGIN_WIDE;
-    const tw = (portrait ? W : L) + 2 * M, th = (portrait ? L : W) + 2 * M;
-    const cw = Math.floor(col), ch = Math.round(cw * th / tw);
+    const cell = $('tablecell'), fineRow = $('finerow');
+    const availW = cell.clientWidth, availH = cell.clientHeight;
+    if (!availW || !availH) return;
+    const tw = L + 2 * MARGIN, th = W + 2 * MARGIN;
+    const s = Math.max(20, Math.min(availW / tw, (availH - fineRow.offsetHeight - 6) / th));
+    const cw = Math.floor(tw * s), ch = Math.floor(th * s);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    $('tablewrap').style.width = cw + 'px'; fineRow.style.width = cw + 'px';
     tbl.style.width = cw + 'px'; tbl.style.height = ch + 'px';
     tbl.width = Math.round(cw * dpr); tbl.height = Math.round(ch * dpr);
-    const s = cw / tw;
-    V = { portrait, s, m: M, ox: M * s, oy: M * s, cw, ch, dpr };
-    const es = portrait ? 64 : 132;
+    V = { s, m: MARGIN, ox: MARGIN * s, oy: MARGIN * s, cw, ch, dpr };
+    const ctl = document.querySelector('.controls');
+    const es = Math.round(Math.max(40, Math.min(96, $('bcol').clientWidth * 0.72, ctl.clientHeight - 170)));
     eng.style.width = eng.style.height = es + 'px'; eng.width = eng.height = Math.round(es * dpr);
     dirty = true; drawEnglish(); updatePower();
   }
-  const P = (x, y) => V.portrait ? [V.ox + (W - y) * V.s, V.oy + (L - x) * V.s] : [V.ox + x * V.s, V.oy + (W - y) * V.s];
-  const unP = (sx, sy) => V.portrait ? { x: L - (sy - V.oy) / V.s, y: W - (sx - V.ox) / V.s } : { x: (sx - V.ox) / V.s, y: W - (sy - V.oy) / V.s };
+  const P = (x, y) => [V.ox + x * V.s, V.oy + (W - y) * V.s];
+  const unP = (sx, sy) => ({ x: (sx - V.ox) / V.s, y: W - (sy - V.oy) / V.s });
 
   /* ---------- aiming ---------- */
   const aimAngle = () => S.aim + S.fine * Math.PI / 180;
@@ -500,23 +497,17 @@ const Physics = (() => {
 
   /* ---------- power ---------- */
   function updatePower() {
-    const p = S.power, pct = Math.round(p * 100), sp = speedOf(p);
-    for (const el of [$('powerV'), $('powerH')]) {
-      const f = el.firstElementChild;
-      if (el.classList.contains('v')) { f.style.height = pct + '%'; f.style.width = ''; } else { f.style.width = pct + '%'; f.style.height = ''; }
-      el.setAttribute('aria-valuenow', pct);
-    }
-    $('pwrNum').textContent = sp.toFixed(1) + ' m/s';
-    $('pwrKmh').textContent = pct + '% · ' + (sp * 3.6).toFixed(0) + ' km/h';
+    const pct = Math.round(S.power * 100), el = $('powerV');
+    el.firstElementChild.style.height = pct + '%';
+    el.setAttribute('aria-valuenow', pct);
+    $('pwrNum').textContent = pct + '%';
     dirty = true;
   }
   function bindPower(el) {
     let on = false;
     const set = e => {
       const r = el.getBoundingClientRect();
-      const vertical = el.classList.contains('v');
-      const t = vertical ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
-      S.power = Math.min(1, Math.max(0.02, t)); if (S.phase === 'done') beginNext(); updatePower();
+      S.power = Math.min(1, Math.max(0.02, 1 - (e.clientY - r.top) / r.height)); if (S.phase === 'done') beginNext(); updatePower();
     };
     el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); set(e); });
     el.addEventListener('pointermove', e => { if (on) set(e); });
@@ -527,11 +518,10 @@ const Physics = (() => {
       if (k) { e.preventDefault(); e.stopPropagation(); S.power = Math.min(1, Math.max(0.02, S.power + k)); updatePower(); }
     });
   }
-  bindPower($('powerV')); bindPower($('powerH'));
-  [0.25, 0.5, 0.75].forEach(f => ['powerV', 'powerH'].forEach(id => {
-    const t = document.createElement('div'); t.className = 'tick'; t.dataset.f = f; $(id).appendChild(t);
-    if (id === 'powerV') t.style.bottom = f * 100 + '%'; else t.style.left = f * 100 + '%';
-  }));
+  bindPower($('powerV'));
+  [0.25, 0.5, 0.75].forEach(f => {
+    const t = document.createElement('div'); t.className = 'tick'; t.style.bottom = f * 100 + '%'; $('powerV').appendChild(t);
+  });
 
   /* ---------- english (cue tip position) ---------- */
   const LIM = 0.5;
@@ -658,19 +648,20 @@ const Physics = (() => {
   /* ---------- text panels ---------- */
   function renderStats() {
     const s = S.stats; $('sPts').textContent = s.pts + '/' + s.att; $('sRun').textContent = s.run; $('sBest').textContent = s.best;
+    $('score').textContent = s.pts + '/' + s.att + ' \u00b7 run ' + s.run;
   }
   let statusKey = '';
   function updateStatus() {
     const rec = S.rec, el = $('status');
-    $('skip').hidden = S.phase !== 'run';
+    $('skip').hidden = S.phase !== 'run'; $('fine').disabled = S.phase === 'run';
     const n = rec ? rec.cushions : 0, h1 = !!(rec && rec.hit.includes(1)), h2 = !!(rec && rec.hit.includes(2));
     const key = n + '|' + h1 + '|' + h2;
     if (key === statusKey) return;
     statusKey = key; el.textContent = '';
     const add = (t, ok) => { const c = document.createElement('span'); c.className = 'chip' + (ok ? ' ok' : ''); c.textContent = t; el.appendChild(c); };
-    add('Cushions ' + n + ' / 3', n >= 3);
-    add('Yellow' + (h1 ? ' touched' : ''), h1);
-    add('Red' + (h2 ? ' touched' : ''), h2);
+    add('Cushions ' + n + '/3', n >= 3);
+    add('Yellow', h1);
+    add('Red', h2);
   }
   function renderReport(clear) {
     const ol = $('report'); ol.textContent = '';
@@ -810,9 +801,15 @@ const Physics = (() => {
   $('skip').addEventListener('click', skip);
   $('rRetry').addEventListener('click', retry);
   $('rNext').addEventListener('click', () => { beginNext(); });
-  $('bRetry').addEventListener('click', retry);
-  $('bNew').addEventListener('click', () => { setLayout(randomLayout()); renderReport(true); });
-  $('bOpen').addEventListener('click', () => { setLayout(openingLayout()); renderReport(true); });
+  const sheet = $('sheet');
+  const openSheet = () => { sheet.hidden = false; $('sheetClose').focus(); };
+  const closeSheet = () => { sheet.hidden = true; $('menuBtn').focus(); };
+  $('menuBtn').addEventListener('click', openSheet);
+  $('sheetClose').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  $('bRetry').addEventListener('click', () => { retry(); closeSheet(); });
+  $('bNew').addEventListener('click', () => { setLayout(randomLayout()); renderReport(true); closeSheet(); });
+  $('bOpen').addEventListener('click', () => { setLayout(openingLayout()); renderReport(true); closeSheet(); });
   [['tAim', 'aim'], ['tTrail', 'trail'], ['tNums', 'nums'], ['tSquirt', 'squirt']].forEach(([id, k]) =>
     $(id).addEventListener('change', e => { S.set[k] = e.target.checked; dirty = true; }));
   document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
@@ -820,6 +817,8 @@ const Physics = (() => {
   }));
   document.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
+    if (e.key === 'Escape' && !sheet.hidden) { closeSheet(); return; }
+    if (!sheet.hidden) return;
     if (tag === 'input' && e.target.type === 'range') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       if (S.phase === 'run') return; if (S.phase === 'done') beginNext();
@@ -829,10 +828,11 @@ const Physics = (() => {
     else if (e.key === 'r' || e.key === 'R') retry();
     else if (e.key === 'n' || e.key === 'N') { setLayout(randomLayout()); renderReport(true); }
   });
-  mqWide.addEventListener('change', layout);
-  new ResizeObserver(layout).observe($('stage'));
+  new ResizeObserver(layout).observe($('app'));
   window.addEventListener('resize', layout);
 
+  // Landscape only. Browsers allow a lock only in some cases, so a rotate prompt covers the rest.
+  document.addEventListener('pointerdown', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, { once: true });
   setLayout(openingLayout()); S.aim += 0.05; updateAimOut();
   renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
   window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
