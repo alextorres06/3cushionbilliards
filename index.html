@@ -24,32 +24,27 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 
-.hero { position: relative; aspect-ratio: 4 / 5; max-height: 92svh; width: 100%; overflow: hidden; background: #0d1a22; }
+.hero { position: relative; height: 100svh; min-height: 320px; width: 100%; overflow: hidden; background: #0f161c; }
 .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%; background: linear-gradient(to top, var(--bg), rgba(10,17,24,0)); pointer-events: none; }
-h1 { margin: 0 0 22px; font: 400 clamp(34px, 11.2vw, 64px)/1 var(--sign); letter-spacing: .01em; text-transform: uppercase; color: #fff1d6;
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  padding: calc(max(28px, 7svh) + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(max(36px, 9svh) + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+h1 { margin: 0; font: 400 clamp(38px, 12.5vw, 72px)/1 var(--sign); letter-spacing: .01em; text-transform: uppercase; color: #fff1d6;
   text-shadow: 0 0 6px rgba(255,179,71,.85), 0 0 22px rgba(255,95,162,.55), 0 3px 0 rgba(0,0,0,.45); }
 h1 span { display: block; }
-
-.intro { max-width: 880px; margin: 0 auto; padding: 2px max(20px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
-.play { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 420px;
+.play { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 360px;
   background: var(--lamp); color: var(--lamp-ink); text-decoration: none; border-radius: 14px; padding: 16px 26px;
   font: 400 clamp(24px, 6vw, 30px)/1 var(--sign); letter-spacing: .06em; text-transform: uppercase;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 30px rgba(255,179,71,.28); transition: transform .12s ease, box-shadow .12s ease; }
-.play:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 36px rgba(255,179,71,.4); }
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 30px rgba(255,179,71,.35), 0 0 0 6px rgba(10,17,24,.35); transition: transform .12s ease, box-shadow .12s ease; }
+.play:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 36px rgba(255,179,71,.5), 0 0 0 6px rgba(10,17,24,.35); }
 .play:active { transform: translateY(0); }
-.hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
-.feats { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
-.feats li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; min-width: 0; }
-.feats h2 { margin: 0 0 6px; font: 400 15px/1.2 var(--sign); letter-spacing: .06em; text-transform: uppercase; color: var(--lamp); }
-.feats p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
-.foot { margin-top: 30px; color: #6f808c; font-size: 12.5px; }
-
-@media (min-width: 720px) {
-  .hero { aspect-ratio: 16 / 9; max-height: 82svh; }
-  h1 span { display: inline; }
-  h1 { font-size: clamp(44px, 5.6vw, 68px); margin-bottom: 20px; }
+/* Wide screens: title and Play stack on the left wall, over a soft scrim */
+@media (min-aspect-ratio: 1/1) {
+  .overlay { align-items: flex-start; justify-content: center; text-align: left; gap: clamp(14px, 4svh, 30px);
+    padding-left: max(5vw, env(safe-area-inset-left, 0px)); padding-right: 40vw;
+    background: linear-gradient(to right, rgba(6,10,15,.82) 0%, rgba(6,10,15,.6) 45%, rgba(6,10,15,0) 75%); }
+  h1 { font-size: clamp(30px, 6.2vw, 80px); }
+  .play { width: auto; min-width: 200px; max-width: none; padding: 14px 40px; font-size: clamp(20px, 3.2vw, 30px); }
 }
 @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
 </style>
@@ -57,7 +52,7 @@ h1 span { display: block; }
 <body>
 <main>
   <section class="hero" aria-label="A billiards table in a garage at dusk">
-    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A blue-cloth carom billiards table under a pendant lamp in a Florida garage, with the roll-up door open on a palm-lined sunset">
+    <svg viewBox="0 -400 1200 1600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A blue-cloth carom billiards table under a pendant lamp in a Florida garage, with the roll-up door open on a palm-lined sunset">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#1b1a49"/><stop offset=".3" stop-color="#5e2a79"/><stop offset=".58" stop-color="#d1457c"/>
@@ -90,6 +85,7 @@ h1 span { display: block; }
       </defs>
 
       <!-- back wall and ceiling -->
+      <rect y="-400" width="1200" height="446" fill="#0f161c"/>
       <rect width="1200" height="540" fill="url(#wall)"/>
       <rect width="1200" height="540" fill="url(#blocks)"/>
       <rect width="1200" height="46" fill="#0f161c"/>
@@ -170,7 +166,8 @@ h1 span { display: block; }
 
       <!-- concrete floor -->
       <rect y="520" width="1200" height="280" fill="url(#floor)"/>
-      <g stroke="#000" stroke-opacity=".28" stroke-width="2"><path d="M600 520L-260 800M600 520L240 800M600 520L960 800M600 520L1460 800M0 590H1200M0 690H1200"/></g>
+      <rect y="799" width="1200" height="401" fill="#0c1115"/>
+      <g stroke="#000" stroke-opacity=".28" stroke-width="2"><path d="M600 520L-260 800M600 520L240 800M600 520L960 800M600 520L1460 800M0 590H1200M0 690H1200M0 830H1200M0 1000H1200M0 1160H1200"/></g>
       <ellipse cx="840" cy="716" rx="96" ry="16" fill="#000" opacity=".25"/>
       <ellipse cx="600" cy="734" rx="352" ry="30" fill="#000" opacity=".55" filter="url(#soft)"/>
 
@@ -211,26 +208,18 @@ h1 span { display: block; }
       <g fill="#fff" opacity=".85"><ellipse cx="554" cy="565" rx="5" ry="3.3"/><ellipse cx="692" cy="535" rx="4.2" ry="2.8"/><ellipse cx="470" cy="529" rx="3.6" ry="2.4"/></g>
 
       <!-- pendant lamp over the table -->
-      <g stroke="#0a1015" stroke-width="3"><path d="M468 0V298M732 0V298"/></g>
+      <g stroke="#0a1015" stroke-width="3"><path d="M468 -400V298M732 -400V298"/></g>
       <path d="M452 336L748 336L930 654L270 654Z" fill="url(#cone)" style="mix-blend-mode:screen"/>
       <rect x="440" y="296" width="320" height="38" rx="6" fill="#14352c"/><rect x="440" y="296" width="320" height="8" rx="4" fill="#245a49"/>
       <rect x="440" y="331" width="320" height="6" rx="3" fill="#c9a24a"/>
       <rect x="452" y="336" width="296" height="6" rx="3" fill="#fff0c4" filter="url(#glow)"/>
 
-      <rect width="1200" height="800" fill="url(#vignette)"/>
+      <rect y="-400" width="1200" height="1600" fill="url(#vignette)"/>
     </svg>
-  </section>
-
-  <section class="intro">
+  <div class="overlay">
     <h1><span>Garage</span> <span>Billiards</span></h1>
     <a class="play" href="play.html">Play</a>
-    <p class="hint">Turn your phone sideways to play.</p>
-    <ul class="feats">
-      <li><h2>Real spin</h2><p>English, draw and follow carry through every cushion and ball, the way they do on a real table.</p></li>
-      <li><h2>Diamond report</h2><p>Each cushion contact is listed in diamonds, so you can check your system against what happened.</p></li>
-      <li><h2>Built for thumbs</h2><p>A full-screen landscape table, drag to aim, and thumb controls for tip, power and shoot.</p></li>
-    </ul>
-    <p class="foot">Garage Billiards. A three-cushion practice game.</p>
+  </div>
   </section>
 </main>
 </body>

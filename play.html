@@ -44,24 +44,22 @@ button { cursor: pointer; }
 .tablewrap { position: relative; border-radius: 8px; overflow: hidden; line-height: 0; background: #2d1a10; flex: none; }
 #table { display: block; touch-action: none; cursor: crosshair; }
 
-.fine { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.6em auto; align-items: center; gap: 8px; flex: none; min-height: 30px; }
-.fine input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); height: 26px; margin: 0; }
-.fine output { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; text-align: right; }
+.statusrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; min-height: 30px; }
 .status { display: flex; gap: 4px; align-items: center; }
 .chip { background: var(--chip); border-radius: 999px; padding: 2px 8px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chip.ok { background: color-mix(in srgb, var(--good) 22%, var(--chip)); }
 .chip.ok::before { content: "\2713\00a0"; color: var(--good); font-weight: 700; }
 .skip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
 
-.controls { display: flex; gap: 6px; min-width: 0; min-height: 0; }
-.pcol { width: 46px; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
-.ttl { font: 700 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; white-space: nowrap; }
-.power { position: relative; flex: 1; width: 30px; min-height: 70px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
-.power .fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
-.power .tick { position: absolute; left: 0; right: 0; height: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-#pwrNum { font: 700 16px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.controls { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; min-height: 0; }
+.ttl { font: 700 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.pwr { display: flex; flex-direction: column; gap: 4px; }
+.pwrhead { display: flex; align-items: baseline; justify-content: space-between; }
+.power { position: relative; height: 22px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
+.power .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(to right, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
+.power .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+#pwrNum { font: 700 14px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
-.bcol { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
 .nav { display: flex; gap: 6px; justify-content: space-between; }
 .icon { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center;
   text-decoration: none; color: var(--ink); font-size: 19px; line-height: 1; padding: 0; }
@@ -122,10 +120,10 @@ button { cursor: pointer; }
 
 /* Larger screens get roomier controls */
 @media (min-width: 1000px) and (min-height: 560px) {
-  .pcol { width: 58px; } .power { width: 36px; } #pwrNum { font-size: 20px; } .ttl { font-size: 13px; }
+  .power { height: 28px; } #pwrNum { font-size: 18px; } .ttl { font-size: 13px; }
   .icon { width: 40px; height: 40px; } .score { font-size: 13px; }
   .english .read { display: block; } .shoot { font-size: 24px; padding: 14px 4px; }
-  .chip { font-size: 12px; } .fine output { font-size: 13px; }
+  .chip { font-size: 12px; }
 }
 </style>
 
@@ -140,33 +138,28 @@ button { cursor: pointer; }
         <div class="btns"><button id="rRetry">Retry shot</button><button id="rNext" class="primary">Next shot</button></div>
       </div>
     </div>
-    <div class="fine" id="finerow">
+    <div class="statusrow" id="statusrow">
       <div class="status"><span id="status" aria-live="polite" style="display:contents"></span></div>
-      <input id="fine" type="range" min="-3" max="3" step="0.01" value="0" aria-label="Fine aim">
-      <output id="aimOut" for="fine"></output>
       <button class="skip" id="skip" hidden>Skip</button>
     </div>
   </section>
 
-  <aside class="controls" aria-label="Shot controls">
-    <div class="pcol">
-      <span class="ttl">Power</span>
+  <aside class="controls" id="controls" aria-label="Shot controls">
+    <div class="nav">
+      <a class="icon" href="index.html" aria-label="Home">‹</a>
+      <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="english">
+      <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
+      <div class="read" id="engRead"></div>
+      <button class="link" id="engCenter">Centre hit</button>
+    </div>
+    <div class="pwr">
+      <div class="pwrhead"><span class="ttl">Power</span><b id="pwrNum">38%</b></div>
       <div class="power" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
-      <b id="pwrNum">38%</b>
     </div>
-    <div class="bcol" id="bcol">
-      <div class="nav">
-        <a class="icon" href="index.html" aria-label="Home">‹</a>
-        <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
-      </div>
-      <div class="score" id="score"></div>
-      <div class="english">
-        <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
-        <div class="read" id="engRead"></div>
-        <button class="link" id="engCenter">Centre hit</button>
-      </div>
-      <button class="shoot" id="shoot">Shoot</button>
-    </div>
+    <button class="shoot" id="shoot">Shoot</button>
   </aside>
 </div>
 
@@ -197,7 +190,7 @@ button { cursor: pointer; }
           <button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button>
         </div>
       </div>
-      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim, then trim with the slider under it. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
+      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim; the farther your finger is from the cue ball, the finer the control. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
     </section>
     <section class="panel">
       <h3>Shot report</h3>
@@ -419,7 +412,7 @@ const Physics = (() => {
     [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
 
   const S = {
-    phase: 'aim', world: null, start: null, aim: 0, fine: 0, power: 0.38, a: 0, b: 0,
+    phase: 'aim', world: null, start: null, aim: 0, power: 0.38, a: 0, b: 0,
     trail: [[], [], []], marks: [], rec: null, speed: 1, lastSample: 0, evIdx: 0,
     set: { aim: true, trail: true, nums: true, squirt: true },
     stats: { att: 0, pts: 0, run: 0, best: 0 }
@@ -443,15 +436,15 @@ const Physics = (() => {
     S.world = Physics.create(pos);
     S.trail = [[], [], []]; S.marks = []; S.rec = null; S.phase = 'aim';
     const [w, y] = [pos[0], pos[1]];
-    S.aim = Math.atan2(y[1] - w[1], y[0] - w[0]); S.fine = 0; $('fine').value = 0;
-    hideResult(); updateStatus(); updateAimOut(); dirty = true;
+    S.aim = Math.atan2(y[1] - w[1], y[0] - w[0]);
+    hideResult(); updateStatus(); dirty = true;
   }
 
   /* ---------- view: always landscape, sized to fit the screen ---------- */
   let V = { s: 1, m: MARGIN, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
   let dirty = true;
   function layout() {
-    const cell = $('tablecell'), fineRow = $('finerow');
+    const cell = $('tablecell'), fineRow = $('statusrow');
     const availW = cell.clientWidth, availH = cell.clientHeight;
     if (!availW || !availH) return;
     const tw = L + 2 * MARGIN, th = W + 2 * MARGIN;
@@ -462,8 +455,8 @@ const Physics = (() => {
     tbl.style.width = cw + 'px'; tbl.style.height = ch + 'px';
     tbl.width = Math.round(cw * dpr); tbl.height = Math.round(ch * dpr);
     V = { s, m: MARGIN, ox: MARGIN * s, oy: MARGIN * s, cw, ch, dpr };
-    const ctl = document.querySelector('.controls');
-    const es = Math.round(Math.max(40, Math.min(96, $('bcol').clientWidth * 0.72, ctl.clientHeight - 170)));
+    const ctl = $('controls');
+    const es = Math.round(Math.max(48, Math.min(150, ctl.clientWidth, ctl.clientHeight - 190)));
     eng.style.width = eng.style.height = es + 'px'; eng.width = eng.height = Math.round(es * dpr);
     dirty = true; drawEnglish(); updatePower();
   }
@@ -471,12 +464,8 @@ const Physics = (() => {
   const unP = (sx, sy) => ({ x: (sx - V.ox) / V.s, y: W - (sy - V.oy) / V.s });
 
   /* ---------- aiming ---------- */
-  const aimAngle = () => S.aim + S.fine * Math.PI / 180;
+  const aimAngle = () => S.aim;
   const speedOf = p => 0.4 + 8.1 * Math.pow(p, 1.7);
-  function updateAimOut() {
-    let d = (S.aim * 180 / Math.PI) % 360; if (d < 0) d += 360;
-    $('aimOut').textContent = (d + S.fine).toFixed(2) + '°';
-  }
   function pointerWorld(e) {
     const r = tbl.getBoundingClientRect();
     return unP(e.clientX - r.left, e.clientY - r.top);
@@ -487,18 +476,17 @@ const Physics = (() => {
     const q = pointerWorld(e), c = S.world.balls[0];
     if (Math.hypot(q.x - c.x, q.y - c.y) < 4 * R) return;
     if (S.phase === 'done') beginNext();
-    S.aim = Math.atan2(q.y - c.y, q.x - c.x); updateAimOut(); dirty = true;
+    S.aim = Math.atan2(q.y - c.y, q.x - c.x); dirty = true;
   }
   tbl.addEventListener('pointerdown', e => { dragging = true; tbl.setPointerCapture(e.pointerId); aimFrom(e); });
   tbl.addEventListener('pointermove', e => { if (dragging) aimFrom(e); });
   tbl.addEventListener('pointerup', () => { dragging = false; });
   tbl.addEventListener('pointercancel', () => { dragging = false; });
-  $('fine').addEventListener('input', e => { if (S.phase === 'done') beginNext(); S.fine = parseFloat(e.target.value); updateAimOut(); dirty = true; });
 
   /* ---------- power ---------- */
   function updatePower() {
     const pct = Math.round(S.power * 100), el = $('powerV');
-    el.firstElementChild.style.height = pct + '%';
+    el.firstElementChild.style.width = pct + '%';
     el.setAttribute('aria-valuenow', pct);
     $('pwrNum').textContent = pct + '%';
     dirty = true;
@@ -507,7 +495,7 @@ const Physics = (() => {
     let on = false;
     const set = e => {
       const r = el.getBoundingClientRect();
-      S.power = Math.min(1, Math.max(0.02, 1 - (e.clientY - r.top) / r.height)); if (S.phase === 'done') beginNext(); updatePower();
+      S.power = Math.min(1, Math.max(0.02, (e.clientX - r.left) / r.width)); if (S.phase === 'done') beginNext(); updatePower();
     };
     el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); set(e); });
     el.addEventListener('pointermove', e => { if (on) set(e); });
@@ -520,7 +508,7 @@ const Physics = (() => {
   }
   bindPower($('powerV'));
   [0.25, 0.5, 0.75].forEach(f => {
-    const t = document.createElement('div'); t.className = 'tick'; t.style.bottom = f * 100 + '%'; $('powerV').appendChild(t);
+    const t = document.createElement('div'); t.className = 'tick'; t.style.left = f * 100 + '%'; $('powerV').appendChild(t);
   });
 
   /* ---------- english (cue tip position) ---------- */
@@ -575,8 +563,8 @@ const Physics = (() => {
   }
   function retry() { setLayoutKeepAim(S.start); }
   function setLayoutKeepAim(pos) {
-    const keep = [S.aim, S.fine];
-    setLayout(pos); S.aim = keep[0]; S.fine = keep[1]; $('fine').value = S.fine; updateAimOut();
+    const keep = S.aim;
+    setLayout(pos); S.aim = keep;
     $('shoot').disabled = false; renderReport(true);
   }
   function sample(force) {
@@ -653,7 +641,7 @@ const Physics = (() => {
   let statusKey = '';
   function updateStatus() {
     const rec = S.rec, el = $('status');
-    $('skip').hidden = S.phase !== 'run'; $('fine').disabled = S.phase === 'run';
+    $('skip').hidden = S.phase !== 'run';
     const n = rec ? rec.cushions : 0, h1 = !!(rec && rec.hit.includes(1)), h2 = !!(rec && rec.hit.includes(2));
     const key = n + '|' + h1 + '|' + h2;
     if (key === statusKey) return;
@@ -822,8 +810,8 @@ const Physics = (() => {
     if (tag === 'input' && e.target.type === 'range') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       if (S.phase === 'run') return; if (S.phase === 'done') beginNext();
-      S.fine = Math.max(-3, Math.min(3, S.fine + (e.key === 'ArrowRight' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05)));
-      $('fine').value = S.fine; updateAimOut(); dirty = true; e.preventDefault();
+      S.aim += (e.key === 'ArrowRight' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05) * Math.PI / 180;
+      dirty = true; e.preventDefault();
     } else if ((e.key === ' ' || e.key === 'Enter') && tag !== 'button') { shoot(); e.preventDefault(); }
     else if (e.key === 'r' || e.key === 'R') retry();
     else if (e.key === 'n' || e.key === 'N') { setLayout(randomLayout()); renderReport(true); }
@@ -833,7 +821,7 @@ const Physics = (() => {
 
   // Landscape only. Browsers allow a lock only in some cases, so a rotate prompt covers the rest.
   document.addEventListener('pointerdown', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, { once: true });
-  setLayout(openingLayout()); S.aim += 0.05; updateAimOut();
+  setLayout(openingLayout()); S.aim += 0.05;
   renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
   window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
   requestAnimationFrame(frame);
