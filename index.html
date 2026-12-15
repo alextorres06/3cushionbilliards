@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Garage Billiards</title>
-<meta name="description" content="Garage Billiards: practise three-cushion billiards on your phone with real spin and cushion physics.">
+<meta name="description" data-i18n-content="metaDesc" content="Garage Billiards: practise three-cushion billiards on your phone with real spin and cushion physics.">
 <meta name="theme-color" content="#0a1118">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -43,6 +43,10 @@ h1 span { display: block; }
   box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 30px rgba(255,179,71,.35), 0 0 0 6px rgba(10,17,24,.35); transition: transform .12s ease, box-shadow .12s ease; }
 .play:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 36px rgba(255,179,71,.5), 0 0 0 6px rgba(10,17,24,.35); }
 .play:active { transform: translateY(0); }
+.lang { position: absolute; z-index: 2; display: inline-flex; border: 1px solid rgba(242,236,222,.45); border-radius: 999px; overflow: hidden; background: rgba(10,17,24,.72);
+  top: calc(12px + env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.lang button { border: 0; background: none; color: var(--ink); font: 700 13px/1 var(--text); letter-spacing: .06em; padding: 10px 14px; min-width: 44px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--lamp); color: var(--lamp-ink); }
 .actions { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 button.play { border: 0; cursor: pointer; }
 .add { background: rgba(10,17,24,.72); color: var(--ink); border: 1px solid rgba(242,236,222,.45); border-radius: 12px; padding: 12px 22px; font: 600 15px/1 var(--text);
@@ -69,8 +73,8 @@ button.play { border: 0; cursor: pointer; }
 </head>
 <body>
 <main>
-  <section class="hero" aria-label="A billiards table in a garage at dusk">
-    <svg viewBox="0 -400 1200 1600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A blue-cloth carom billiards table under a pendant lamp in a Florida garage, with the roll-up door open on a palm-lined sunset">
+  <section class="hero" data-i18n-aria="heroAria" aria-label="A billiards table in a garage at dusk">
+    <svg viewBox="0 -400 1200 1600" preserveAspectRatio="xMidYMid slice" role="img" data-i18n-aria="heroSvgAria" aria-label="A blue-cloth carom billiards table under a pendant lamp in a Florida garage, with the roll-up door open on a palm-lined sunset">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#1b1a49"/><stop offset=".3" stop-color="#5e2a79"/><stop offset=".58" stop-color="#d1457c"/>
@@ -234,22 +238,26 @@ button.play { border: 0; cursor: pointer; }
 
       <rect y="-400" width="1200" height="1600" fill="url(#vignette)"/>
     </svg>
+  <div class="lang" role="group" data-i18n-aria="language" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button><button type="button" data-lang="es" aria-pressed="false" lang="es">ES</button>
+  </div>
   <div class="overlay">
     <h1><span>Garage</span> <span>Billiards</span></h1>
     <div class="actions">
-      <a class="play" href="play.html">Play</a>
-      <button class="add" id="addBtn" type="button">Add to Home Screen</button>
+      <a class="play" href="play.html" data-i18n="play">Play</a>
+      <button class="add" id="addBtn" type="button" data-i18n="addHome">Add to Home Screen</button>
     </div>
   </div>
   <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="card">
       <h2 id="helpTitle">Add to Home Screen</h2>
       <p id="helpText"></p>
-      <button class="play" id="helpClose" type="button">Got it</button>
+      <button class="play" id="helpClose" type="button" data-i18n="gotIt">Got it</button>
     </div>
   </div>
   </section>
 </main>
+<script src="src/i18n.js"></script>
 <script>
 (function () {
   var btn = document.getElementById('addBtn'), help = document.getElementById('help'), txt = document.getElementById('helpText');
@@ -260,13 +268,15 @@ button.play { border: 0; cursor: pointer; }
   var android = /Android/.test(ua);
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
   window.addEventListener('appinstalled', function () { btn.hidden = true; });
-  function show(t) { txt.textContent = t; help.hidden = false; document.getElementById('helpClose').focus(); }
+  var helpKey = '';
+  function show(k) { helpKey = k; txt.textContent = I18N.t(k); help.hidden = false; document.getElementById('helpClose').focus(); }
   btn.addEventListener('click', function () {
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
-    if (ios) show('Tap the Share button at the bottom of Safari, then choose Add to Home Screen. Open Garage Billiards from the new icon to play full screen.');
-    else if (android) show('Open the browser menu (the three dots), then choose Install app or Add to Home screen. Open Garage Billiards from the new icon to play full screen.');
-    else show('In your browser, open the menu or the address bar install icon and choose Install or Add to Home screen.');
+    if (ios) show('helpIOS');
+    else if (android) show('helpAndroid');
+    else show('helpOther');
   });
+  I18N.onChange(function () { if (!help.hidden && helpKey) txt.textContent = I18N.t(helpKey); });
   document.getElementById('helpClose').addEventListener('click', function () { help.hidden = true; btn.focus(); });
   help.addEventListener('click', function (e) { if (e.target === help) help.hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') help.hidden = true; });

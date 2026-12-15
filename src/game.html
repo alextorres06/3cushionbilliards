@@ -126,81 +126,90 @@ button { cursor: pointer; }
 <div class="app" id="app">
   <section class="tablecell" id="tablecell">
     <div class="tablewrap" id="tablewrap">
-      <canvas id="table" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
+      <canvas id="table" data-i18n-aria="tableAria" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
       <div class="result" id="result" hidden role="status">
         <h2 id="rTitle"></h2><p id="rText"></p>
-        <div class="btns"><button id="rRetry">Retry shot</button><button id="rNext" class="primary">Next shot</button></div>
+        <div class="btns"><button id="rRetry" data-i18n="retryShot">Retry shot</button><button id="rNext" class="primary" data-i18n="nextShot">Next shot</button></div>
       </div>
     </div>
     <div class="statusrow" id="statusrow">
       <div class="status"><span id="status" aria-live="polite" style="display:contents"></span></div>
-      <button class="skip" id="skip" hidden>Skip</button>
+      <button class="skip" id="skip" data-i18n="skip" hidden>Skip</button>
     </div>
   </section>
 
-  <aside class="controls" id="controls" aria-label="Shot controls">
+  <aside class="controls" id="controls" data-i18n-aria="controlsAria" aria-label="Shot controls">
     <div class="nav">
-      <a class="icon" href="index.html" aria-label="Home">‹</a>
-      <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
+      <a class="icon" href="index.html" data-i18n-aria="home" aria-label="Home">‹</a>
+      <button class="icon" id="menuBtn" data-i18n-aria="menu" aria-label="Menu">☰</button>
     </div>
     <div class="score" id="score"></div>
     <div class="english">
-      <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
+      <canvas id="english" data-i18n-aria="tipAria" aria-label="Cue tip position on the cue ball"></canvas>
       <div class="read" id="engRead"></div>
-      <button class="link" id="engCenter">Centre hit</button>
+      <button class="link" id="engCenter" data-i18n="centreHit">Centre hit</button>
     </div>
     <div class="pwr">
-      <div class="pwrhead"><span class="ttl">Power</span><b id="pwrNum">38%</b></div>
-      <div class="power" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+      <div class="pwrhead"><span class="ttl" data-i18n="power">Power</span><b id="pwrNum">38%</b></div>
+      <div class="power" id="powerV" role="slider" tabindex="0" data-i18n-aria="power" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
     </div>
-    <button class="shoot" id="shoot">Shoot</button>
+    <button class="shoot" id="shoot" data-i18n="shoot">Shoot</button>
   </aside>
 </div>
 
-<div class="sheet" id="sheet" hidden role="dialog" aria-label="Menu">
+<div class="sheet" id="sheet" hidden role="dialog" data-i18n-aria="menu" aria-label="Menu">
   <div class="inner">
-    <header><h2>Menu</h2><button class="btn" id="sheetClose">Close</button></header>
-    <div class="stats" aria-label="Session stats">
-      <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
-      <div class="stat"><b id="sRun">0</b><span>Run</span></div>
-      <div class="stat"><b id="sBest">0</b><span>Best run</span></div>
+    <header><h2 data-i18n="menu">Menu</h2><button class="btn" id="sheetClose" data-i18n="close">Close</button></header>
+    <div class="stats" data-i18n-aria="sessionStats" aria-label="Session stats">
+      <div class="stat"><b id="sPts">0/0</b><span data-i18n="points">Points</span></div>
+      <div class="stat"><b id="sRun">0</b><span data-i18n="run">Run</span></div>
+      <div class="stat"><b id="sBest">0</b><span data-i18n="bestRun">Best run</span></div>
     </div>
     <section class="panel">
-      <h3>Practice</h3>
+      <h3 data-i18n="language">Language</h3>
+      <div class="seg" role="group" data-i18n-aria="language" aria-label="Language">
+        <button data-lang="en" aria-pressed="true">English</button><button data-lang="es" aria-pressed="false">Español</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h3 data-i18n="practice">Practice</h3>
       <div class="row" style="margin-bottom:10px">
-        <button class="btn" id="bRetry">Retry same shot</button>
-        <button class="btn" id="bNew">New layout</button>
-        <button class="btn" id="bOpen">Opening position</button>
+        <button class="btn" id="bRetry" data-i18n="retrySame">Retry same shot</button>
+        <button class="btn" id="bNew" data-i18n="newLayout">New layout</button>
+        <button class="btn" id="bOpen" data-i18n="openingPos">Opening position</button>
       </div>
       <div class="row" style="margin-bottom:10px">
-        <label class="toggle"><input type="checkbox" id="tAim" checked> Aim line</label>
-        <label class="toggle"><input type="checkbox" id="tTrail" checked> Path trail</label>
-        <label class="toggle"><input type="checkbox" id="tNums" checked> Diamond numbers</label>
-        <label class="toggle"><input type="checkbox" id="tSquirt" checked> Cue deflection</label>
+        <label class="toggle"><input type="checkbox" id="tAim" checked> <span data-i18n="aimLine">Aim line</span></label>
+        <label class="toggle"><input type="checkbox" id="tTrail" checked> <span data-i18n="pathTrail">Path trail</span></label>
+        <label class="toggle"><input type="checkbox" id="tNums" checked> <span data-i18n="diamondNums">Diamond numbers</span></label>
+        <label class="toggle"><input type="checkbox" id="tSquirt" checked> <span data-i18n="squirt">Cue deflection</span></label>
       </div>
       <div class="row" style="align-items:center">
-        <span class="note">Playback</span>
-        <div class="seg" role="group" aria-label="Playback speed">
+        <span class="note" data-i18n="playback">Playback</span>
+        <div class="seg" role="group" data-i18n-aria="playbackAria" aria-label="Playback speed">
           <button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button>
         </div>
       </div>
-      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim; the farther your finger is from the cue ball, the finer the control. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
+      <p class="note" data-i18n="helpNote" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim; the farther your finger is from the cue ball, the finer the control. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
     </section>
     <section class="panel" id="screenPanel">
-      <h3>Full screen</h3>
-      <div class="row"><button class="btn" id="bFull" hidden>Enter full screen</button><button class="btn" id="bInstall" hidden>Install app</button></div>
+      <h3 data-i18n="fullScreen">Full screen</h3>
+      <div class="row"><button class="btn" id="bFull" hidden>Enter full screen</button><button class="btn" id="bInstall" data-i18n="installApp" hidden>Install app</button></div>
       <p class="note" id="fsNote" style="margin:8px 0 0"></p>
     </section>
     <section class="panel">
-      <h3>Shot report</h3>
-      <ol class="report" id="report"><li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li></ol>
-      <p class="note" style="margin:10px 0 0">Diamonds are counted from the left corner on the long rails (0 to 8) and from the bottom corner on the short rails (0 to 4). Three cushions must be touched before the second ball.</p>
+      <h3 data-i18n="shotReport">Shot report</h3>
+      <ol class="report" id="report"><li class="empty"><span></span><span data-i18n="reportEmpty">Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li></ol>
+      <p class="note" data-i18n="reportNote" style="margin:10px 0 0">Diamonds are counted from the left corner on the long rails (0 to 8) and from the bottom corner on the short rails (0 to 4). Three cushions must be touched before the second ball.</p>
     </section>
   </div>
 </div>
 
-<div class="rotate" role="alert"><div class="phone"></div><p>Turn your phone sideways to play</p><a href="index.html">Back to home</a></div>
+<div class="rotate" role="alert"><div class="phone"></div><p data-i18n="rotate">Turn your phone sideways to play</p><a href="index.html" data-i18n="backHome">Back to home</a></div>
 
+<script>
+/*I18N*/
+</script>
 <script>
 /*PHYSICS*/
 </script>
@@ -211,10 +220,11 @@ button { cursor: pointer; }
   const $ = id => document.getElementById(id);
   const tbl = $('table'), ctx = tbl.getContext('2d');
   const eng = $('english'), ectx = eng.getContext('2d');
-  const NAMES = ['White', 'Yellow', 'Red'];
+  const t = (k, p) => I18N.t(k, p);
+  const NAMES = new Proxy([], { get: (_, i) => I18N.t('balls')[i] });
   const TONES = [['#ffffff', '#efeadb', '#b9b39e'], ['#fff1a8', '#f0c22b', '#a07808'], ['#ff927a', '#c63a24', '#751808']];
   const DOTCOL = ['#3b4a63', '#6b4e00', '#f6d6cf'];
-  const WALL = { left: 'left short rail', right: 'right short rail', bottom: 'bottom long rail', top: 'top long rail' };
+  
   const MARGIN = 0.105;
   const DOTS = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
     [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
@@ -334,8 +344,8 @@ button { cursor: pointer; }
     ectx.fillStyle = '#1a60a8'; ectx.strokeStyle = '#fff'; ectx.lineWidth = 1.5 * V.dpr;
     ectx.beginPath(); ectx.arc(c + S.a * r, c - S.b * r, Math.max(4, r * 0.12), 0, 7); ectx.fill(); ectx.stroke();
     const mm = v => Math.round(Math.abs(v) * R * 1000);
-    const side = mm(S.a) < 1 ? 'no side' : mm(S.a) + ' mm ' + (S.a > 0 ? 'right' : 'left');
-    const hi = mm(S.b) < 1 ? 'centre height' : mm(S.b) + ' mm ' + (S.b > 0 ? 'high' : 'low');
+    const side = mm(S.a) < 1 ? t('noSide') : t('mmSide', { mm: mm(S.a), dir: S.a });
+    const hi = mm(S.b) < 1 ? t('centreHeight') : t('mmHigh', { mm: mm(S.b), dir: S.b });
     $('engRead').innerHTML = side + '<br>' + hi;
   }
   let engDrag = false;
@@ -366,7 +376,7 @@ button { cursor: pointer; }
     const w = S.world;
     Physics.strike(w.balls[0], aimAngle(), Physics.cueSpeedFor(speedOf(S.power)), S.a * R, S.b * R, S.set.squirt);
     S.trail = [[], [], []]; S.marks = []; S.evIdx = 0; S.lastSample = -1;
-    S.rec = { cushions: 0, hit: [], decided: false, point: false, log: [], reason: '' };
+    S.rec = { cushions: 0, hit: [], decided: false, point: false, log: [], why: null };
     S.phase = 'run'; hideResult(); sample(true); updateStatus(); renderReport(); $('shoot').disabled = true; dirty = true;
   }
   function retry() { setLayoutKeepAim(S.start); }
@@ -402,7 +412,7 @@ button { cursor: pointer; }
         S.marks.push({ o, x: e.x, y: e.y });
         if (rec.hit.length === 2 && !rec.decided) {
           rec.decided = true; rec.cushAt = rec.cushions; rec.point = rec.cushions >= 3;
-          rec.reason = rec.point ? '' : 'The second ball was touched after ' + rec.cushions + ' cushion' + (rec.cushions === 1 ? '' : 's') + '. It needs 3.';
+          rec.why = rec.point ? null : { k: 'whyLate', n: rec.cushions };
         }
       }
     }
@@ -419,20 +429,22 @@ button { cursor: pointer; }
   function finish() {
     const rec = S.rec; S.phase = 'done'; sample(true);
     if (!rec.decided) {
-      rec.reason = rec.hit.length === 0 ? 'The cue ball did not touch either ball.' :
-        'The cue ball only touched the ' + NAMES[rec.hit[0]].toLowerCase() + ' ball. It must touch both.';
+      rec.why = rec.hit.length === 0 ? { k: 'whyNone' } : { k: 'whyOne', o: rec.hit[0] };
     }
     const st = S.stats; st.att++;
     if (rec.point) { st.pts++; st.run++; st.best = Math.max(st.best, st.run); } else st.run = 0;
     saveStats(); renderStats(); updateStatus(); renderReport();
     $('shoot').disabled = false;
     const box = $('result'); box.className = 'result ' + (rec.point ? 'good' : 'bad');
-    $('rTitle').textContent = rec.point ? 'Point' : 'No point';
-    $('rText').textContent = rec.point
-      ? NAMES[rec.hit[0]] + ' first, then ' + NAMES[rec.hit[1]] + ' after ' + rec.cushAt + ' cushions.'
-      : rec.reason;
+    fillResult();
     $('rNext').className = rec.point ? 'primary' : ''; $('rRetry').className = rec.point ? '' : 'primary';
     box.hidden = false; dirty = true;
+  }
+  const whyText = rec => rec.why ? t(rec.why.k, { n: rec.why.n, ball: rec.why.o === undefined ? '' : NAMES[rec.why.o].toLowerCase() }) : '';
+  function fillResult() {
+    const rec = S.rec; if (!rec || S.phase !== 'done') return;
+    $('rTitle').textContent = t(rec.point ? 'point' : 'noPoint');
+    $('rText').textContent = rec.point ? t('pointText', { a: NAMES[rec.hit[0]], b: NAMES[rec.hit[1]], n: rec.cushAt }) : whyText(rec);
   }
   function skip() {
     if (S.phase !== 'run') return;
@@ -444,33 +456,35 @@ button { cursor: pointer; }
   /* ---------- text panels ---------- */
   function renderStats() {
     const s = S.stats; $('sPts').textContent = s.pts + '/' + s.att; $('sRun').textContent = s.run; $('sBest').textContent = s.best;
-    $('score').textContent = s.pts + '/' + s.att + ' \u00b7 run ' + s.run;
+    $('score').textContent = t('scoreLine', s);
   }
   let statusKey = '';
-  function updateStatus() {
+  function updateStatus(force) {
     const rec = S.rec, el = $('status');
     $('skip').hidden = S.phase !== 'run';
     const n = rec ? rec.cushions : 0, h1 = !!(rec && rec.hit.includes(1)), h2 = !!(rec && rec.hit.includes(2));
     const key = n + '|' + h1 + '|' + h2;
-    if (key === statusKey) return;
+    if (key === statusKey && !force) return;
     statusKey = key; el.textContent = '';
     const add = (t, ok) => { const c = document.createElement('span'); c.className = 'chip' + (ok ? ' ok' : ''); c.textContent = t; el.appendChild(c); };
-    add('Cushions ' + n + '/3', n >= 3);
-    add('Yellow', h1);
-    add('Red', h2);
+    add(t('cushionsChip', { n }), n >= 3);
+    add(NAMES[1], h1);
+    add(NAMES[2], h2);
   }
   function renderReport(clear) {
     const ol = $('report'); ol.textContent = '';
     const rec = S.rec;
-    if (clear || !rec) { ol.innerHTML = '<li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li>'; return; }
+    if (clear || !rec) { ol.innerHTML = '<li class="empty"><span></span><span data-i18n="reportEmpty"></span></li>'; I18N.apply(); return; }
     const li = (n, html) => { const e = document.createElement('li'); e.innerHTML = '<span class="n">' + n + '</span><span>' + html + '</span>'; ol.appendChild(e); };
     const e0 = S.world.events.length;
-    li('•', 'Shot: <b>' + (speedOf(S.power)).toFixed(1) + ' m/s</b>, ' + (S.a === 0 && S.b === 0 ? 'centre ball' : 'tip ' + Math.round(Math.abs(S.a) * R * 1000) + ' mm ' + (S.a > 0 ? 'right' : S.a < 0 ? 'left' : '') + (S.b ? ' ' + Math.round(Math.abs(S.b) * R * 1000) + ' mm ' + (S.b > 0 ? 'high' : 'low') : '')));
+    const mmv = v => Math.round(Math.abs(v) * R * 1000), centre = S.a === 0 && S.b === 0;
+    const tip = (S.a ? t('tipSide', { mm: mmv(S.a), dir: S.a }) : '') + (S.b ? (S.a ? ', ' : '') + t('tipAnd', { mm: mmv(S.b), dir: S.b }) : '');
+    li('•', t('shotLine', { speed: I18N.num(speedOf(S.power), 1), centre, tip }));
     rec.log.forEach(l => {
-      if (l.k === 'c') li(l.n, 'Cushion on the <b>' + WALL[l.wall] + '</b>, diamond <b>' + l.d.toFixed(1) + '</b>');
-      else li('●', 'Touched the <b>' + NAMES[l.o].toLowerCase() + '</b> ball after ' + l.c + ' cushion' + (l.c === 1 ? '' : 's'));
+      if (l.k === 'c') li(l.n, t('cushionLine', { wall: t('walls')[l.wall], d: I18N.num(l.d, 1) }));
+      else li('●', t('touchLine', { ball: NAMES[l.o].toLowerCase(), c: l.c }));
     });
-    if (S.phase === 'done') li(S.rec.point ? '✓' : '✗', S.rec.point ? 'Scored.' : rec.reason);
+    if (S.phase === 'done') li(S.rec.point ? '✓' : '✗', S.rec.point ? t('scored') : whyText(rec));
   }
 
   /* ---------- drawing ---------- */
@@ -608,8 +622,8 @@ button { cursor: pointer; }
   $('bOpen').addEventListener('click', () => { setLayout(openingLayout()); renderReport(true); closeSheet(); });
   [['tAim', 'aim'], ['tTrail', 'trail'], ['tNums', 'nums'], ['tSquirt', 'squirt']].forEach(([id, k]) =>
     $(id).addEventListener('change', e => { S.set[k] = e.target.checked; dirty = true; }));
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    S.speed = +b.dataset.sp; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.seg button[data-sp]').forEach(b => b.addEventListener('click', () => {
+    S.speed = +b.dataset.sp; document.querySelectorAll('.seg button[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
   document.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
@@ -636,30 +650,32 @@ button { cursor: pointer; }
     const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
     const root = document.documentElement, note = $('fsNote'), full = $('bFull'), inst = $('bInstall');
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    let deferred = null;
+    let deferred = null, fsState = standalone ? 'fsStandalone' : root.requestFullscreen ? 'fsCan' : isIOS ? 'fsIOS' : 'fsOther';
     const inFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-    const refresh = () => { full.textContent = inFS() ? 'Exit full screen' : 'Enter full screen'; };
-    if (standalone) note.textContent = 'You are already running full screen.';
-    else if (root.requestFullscreen) {
+    const refresh = () => { full.textContent = t(inFS() ? 'exitFS' : 'enterFS'); note.textContent = t(fsState); };
+    I18N.onChange(refresh); refresh();
+    if (!standalone && root.requestFullscreen) {
       full.hidden = false;
-      note.textContent = 'Install the app from your browser menu (Add to Home screen) to always start full screen.';
       full.addEventListener('click', async () => {
         try {
           if (inFS()) { await document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }
           else { await root.requestFullscreen({ navigationUI: 'hide' }); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {}); closeSheet(); }
-        } catch (err) { note.textContent = 'Your browser would not enter full screen. Try Add to Home screen instead.'; }
+        } catch (err) { fsState = 'fsError'; }
         refresh();
       });
       document.addEventListener('fullscreenchange', () => { refresh(); layout(); });
-    } else if (isIOS) {
-      note.textContent = 'Safari cannot hide its toolbar. Tap Share, then Add to Home Screen, and open the game from that icon to play full screen.';
-    } else note.textContent = 'Add this page to your home screen from the browser menu to play full screen.';
+    }
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) inst.hidden = false; });
     inst.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; inst.hidden = true; });
     window.addEventListener('appinstalled', () => { inst.hidden = true; });
   })();
 
-  renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
+  I18N.onChange(() => {
+    renderStats(); updateStatus(true); drawEnglish(); fillResult();
+    if (S.rec) renderReport(); else renderReport(true);
+  });
+  I18N.apply();
+  renderStats(); updateStatus(true); layout(); updatePower(); drawEnglish();
   window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
   requestAnimationFrame(frame);
 })();
