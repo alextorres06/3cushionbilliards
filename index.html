@@ -1,827 +1,239 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cushion Lab</title>
-<meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Works with touch on phones. Similar to a billiards simulator or carom practice game.">
+<title>Garage Billiards</title>
+<meta name="description" content="Garage Billiards: practise three-cushion billiards on your phone with real spin and cushion physics.">
+<meta name="theme-color" content="#0a1118">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: table on the left (rotated upright on phones), controls in a column beside it, drills and the shot report below. */
+/* A night in a South Florida garage: one dark world, warm lamp light, a little neon. */
 :root {
-  --bg: #eef1f4; --panel: #ffffff; --ink: #14202b; --muted: #526272; --line: #d3dbe2;
-  --chip: #e3e9ee; --accent: #8a6410; --accent-ink: #ffffff; --good: #166c45; --bad: #a53d28;
-  --focus: #1f6fb0;
-  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: #0a1118; --ink: #f2ecde; --muted: #a9b6bf; --line: #22323d; --panel: #101c25;
+  --lamp: #ffb347; --lamp-ink: #1d1203; --neon: #ff5fa2; --teal: #46f0e0;
+  --sign: Bungee, Impact, "Arial Black", sans-serif;
   --text: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c141d; --panel: #142030; --ink: #e8eef4; --muted: #96a8b9; --line: #263749;
-    --chip: #1c2c40; --accent: #dcb250; --accent-ink: #1b1303; --good: #53d28f; --bad: #ff8d6e;
-    --focus: #6db6ff; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0c141d; --panel: #142030; --ink: #e8eef4; --muted: #96a8b9; --line: #263749;
-  --chip: #1c2c40; --accent: #dcb250; --accent-ink: #1b1303; --good: #53d28f; --bad: #ff8d6e;
-  --focus: #6db6ff; color-scheme: dark;
-}
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 14px; line-height: 1.45;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+.hero { position: relative; aspect-ratio: 4 / 5; max-height: 92svh; width: 100%; overflow: hidden; background: #0d1a22; }
+.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%; background: linear-gradient(to top, var(--bg), rgba(10,17,24,0)); pointer-events: none; }
+h1 { margin: 0 0 18px; font: 400 clamp(34px, 11.2vw, 64px)/1 var(--sign); letter-spacing: .01em; text-transform: uppercase; color: #fff1d6;
+  text-shadow: 0 0 6px rgba(255,179,71,.85), 0 0 22px rgba(255,95,162,.55), 0 3px 0 rgba(0,0,0,.45); }
+h1 span { display: block; }
+
+.intro { max-width: 880px; margin: 0 auto; padding: 2px max(20px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+.lead { margin: 0 0 20px; font-size: clamp(17px, 4.6vw, 21px); line-height: 1.5; color: var(--ink); max-width: 34em; }
+.play { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 420px;
+  background: var(--lamp); color: var(--lamp-ink); text-decoration: none; border-radius: 14px; padding: 16px 26px;
+  font: 400 clamp(24px, 6vw, 30px)/1 var(--sign); letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 30px rgba(255,179,71,.28); transition: transform .12s ease, box-shadow .12s ease; }
+.play:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 36px rgba(255,179,71,.4); }
+.play:active { transform: translateY(0); }
+.hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+
+.feats { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.feats li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; min-width: 0; }
+.feats h2 { margin: 0 0 6px; font: 400 15px/1.2 var(--sign); letter-spacing: .06em; text-transform: uppercase; color: var(--lamp); }
+.feats p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.foot { margin-top: 30px; color: #6f808c; font-size: 12.5px; }
+
+@media (min-width: 720px) {
+  .hero { aspect-ratio: 16 / 9; max-height: 82svh; }
+  h1 span { display: inline; }
+  h1 { font-size: clamp(44px, 5.6vw, 68px); margin-bottom: 20px; }
 }
-.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
-.brand h1 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
-.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-.stats { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
-.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; min-width: 62px; }
-.stat b { display: block; font: 700 18px/1.1 var(--display); letter-spacing: .02em; }
-.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; align-items: start; }
-.tablecol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.tablewrap { position: relative; border-radius: 10px; overflow: hidden; line-height: 0; background: #2d1a10; }
-#table { display: block; touch-action: none; cursor: crosshair; }
-
-.fine { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-.fine label { font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.fine output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 7.5em; text-align: right; font-size: 13px; }
-input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); height: 28px; }
-
-.status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chip.ok { background: color-mix(in srgb, var(--good) 22%, var(--chip)); color: var(--ink); }
-.chip.ok::before { content: "\2713\00a0"; color: var(--good); font-weight: 700; }
-.skip { margin-left: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
-
-.controls { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; }
-.power { position: relative; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
-.power.v { width: 36px; align-self: center; flex: 1; min-height: 150px; }
-.power.h { height: 34px; }
-.power .fill { position: absolute; background: linear-gradient(var(--dir, to top), color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
-.power.v .fill { left: 0; right: 0; bottom: 0; }
-.power.h .fill { left: 0; top: 0; bottom: 0; }
-.power .tick { position: absolute; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.power.v .tick { left: 0; right: 0; height: 1px; }
-.power.h .tick { top: 0; bottom: 0; width: 1px; }
-.pwrlabel { text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.pwrlabel b { display: block; color: var(--ink); font: 700 20px/1.1 var(--display); letter-spacing: .02em; }
-
-.english { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.english canvas { touch-action: none; border-radius: 50%; cursor: pointer; }
-.english .read { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; min-height: 2.6em; }
-.shoot { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 8px; font: 700 20px var(--display); letter-spacing: .08em; text-transform: uppercase; }
-.shoot:disabled { opacity: .45; cursor: default; }
-.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 11px; padding: 2px; }
-
-.result { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left-width: 5px;
-  border-radius: 12px; padding: 10px 14px; }
-.result.good { border-left-color: var(--good); } .result.bad { border-left-color: var(--bad); }
-.result h2 { margin: 0; font: 700 26px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
-.result.good h2 { color: var(--good); } .result.bad h2 { color: var(--bad); }
-.result p { margin: 4px 0 10px; font-size: 13px; }
-.result .btns { display: flex; gap: 8px; }
-.result .btns button { flex: 1; border-radius: 8px; padding: 8px 6px; border: 1px solid var(--line); background: var(--chip); font-weight: 600; }
-.result .btns button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
-.panel h3 { margin: 0 0 8px; font: 700 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.row { display: flex; flex-wrap: wrap; gap: 8px; }
-.btn { background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
-.toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; user-select: none; }
-.toggle input { accent-color: var(--accent); margin: 0; width: 16px; height: 16px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: var(--chip); padding: 7px 12px; }
-.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.report { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.report li { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; }
-.report .n { font: 700 14px var(--display); color: var(--accent); text-align: center; }
-.report .empty { display: block; }
-.report .empty, .note { color: var(--muted); font-size: 12px; }
-.report b { font-variant-numeric: tabular-nums; }
-
-@media (min-width: 760px) {
-  .stage { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
-  .controls { gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .power.v { display: none; } .power.h { display: block; }
-  .pwrlabel b { font-size: 26px; }
-  .english .read { font-size: 12px; }
-}
-@media (max-width: 759px) { .power.h { display: none; } .fine { grid-template-columns: 1fr; gap: 2px; } .fine output { text-align: left; } }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { .play { transition: none; } }
 </style>
-
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand"><h1>Cushion Lab</h1><p>Three-cushion physics trainer</p></div>
-    <div class="stats" aria-label="Session stats">
-      <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
-      <div class="stat"><b id="sRun">0</b><span>Run</span></div>
-      <div class="stat"><b id="sBest">0</b><span>Best run</span></div>
-    </div>
-  </header>
+<main>
+  <section class="hero" aria-label="A billiards table in a garage at dusk">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A blue-cloth carom billiards table under a pendant lamp in a Florida garage, with the roll-up door open on a palm-lined sunset">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b1a49"/><stop offset=".3" stop-color="#5e2a79"/><stop offset=".58" stop-color="#d1457c"/>
+          <stop offset=".8" stop-color="#ff8b4d"/><stop offset="1" stop-color="#ffc66d"/>
+        </linearGradient>
+        <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c4"/><stop offset=".55" stop-color="#ffc260"/><stop offset="1" stop-color="#ff8b4d" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3f45"/><stop offset="1" stop-color="#0d2127"/></linearGradient>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a52"/><stop offset="1" stop-color="#2d6068"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58626a"/><stop offset=".45" stop-color="#3b434a"/><stop offset="1" stop-color="#252b31"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4d2b"/><stop offset="1" stop-color="#3b2212"/></linearGradient>
+        <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c19"/><stop offset="1" stop-color="#22120a"/></linearGradient>
+        <radialGradient id="cloth" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#58b9ec"/><stop offset=".6" stop-color="#2b86bd"/><stop offset="1" stop-color="#1b6390"/></radialGradient>
+        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd694" stop-opacity=".6"/><stop offset=".6" stop-color="#ffd694" stop-opacity=".16"/><stop offset="1" stop-color="#ffd694" stop-opacity="0"/></linearGradient>
+        <radialGradient id="vignette" cx=".5" cy=".55" r=".8"><stop offset=".55" stop-color="#04080e" stop-opacity="0"/><stop offset="1" stop-color="#04080e" stop-opacity=".72"/></radialGradient>
+        <radialGradient id="bW" cx=".35" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f6f1e3"/><stop offset="1" stop-color="#c9c3ac"/></radialGradient>
+        <radialGradient id="bY" cx=".35" cy=".32" r=".8"><stop offset="0" stop-color="#fff3ad"/><stop offset=".6" stop-color="#f0c22b"/><stop offset="1" stop-color="#946e06"/></radialGradient>
+        <radialGradient id="bR" cx=".35" cy=".32" r=".8"><stop offset="0" stop-color="#ff9a82"/><stop offset=".6" stop-color="#c63a24"/><stop offset="1" stop-color="#6e1507"/></radialGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+        <pattern id="blocks" width="64" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 .5H64M0 16.5H64M32 .5V16.5M0 16.5V32M64 16.5V32" stroke="#000" stroke-opacity=".2" fill="none"/>
+        </pattern>
+        <pattern id="peg" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.6" fill="#2a1a0c" fill-opacity=".7"/></pattern>
+        <path id="frond" d="M0 0C26-26 72-30 114 14C72-12 30-10 0 0Z"/>
+        <g id="palm">
+          <use href="#frond" transform="rotate(-100)"/><use href="#frond" transform="rotate(-70)"/><use href="#frond" transform="rotate(-42)"/><use href="#frond" transform="rotate(-14)"/><use href="#frond" transform="rotate(14) scale(.9)"/>
+          <use href="#frond" transform="scale(-1,1) rotate(-86)"/><use href="#frond" transform="scale(-1,1) rotate(-58)"/><use href="#frond" transform="scale(-1,1) rotate(-30)"/><use href="#frond" transform="scale(-1,1) rotate(-2)"/><use href="#frond" transform="scale(-1,1) rotate(22) scale(.9)"/>
+        </g>
+        <clipPath id="door"><rect x="334" y="205" width="532" height="315"/></clipPath>
+      </defs>
 
-  <main class="stage" id="stage">
-    <div class="tablecol">
-      <div class="tablewrap" id="tablewrap">
-        <canvas id="table" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
-      </div>
-      <div class="result" id="result" hidden role="status">
-        <h2 id="rTitle"></h2><p id="rText"></p>
-        <div class="btns"><button id="rRetry">Retry shot</button><button id="rNext" class="primary">Next shot</button></div>
-      </div>
-      <div class="status"><span id="status" aria-live="polite" style="display:contents"></span><button class="skip" id="skip" hidden>Skip to end</button></div>
-      <div class="fine">
-        <label for="fine">Fine aim</label>
-        <input id="fine" type="range" min="-3" max="3" step="0.01" value="0">
-        <output id="aimOut" for="fine"></output>
-      </div>
-    </div>
+      <!-- back wall and ceiling -->
+      <rect width="1200" height="540" fill="url(#wall)"/>
+      <rect width="1200" height="540" fill="url(#blocks)"/>
+      <rect width="1200" height="46" fill="#0f161c"/>
+      <rect y="46" width="1200" height="10" fill="#1a242c"/>
+      <g stroke="#0a1015" stroke-width="3" opacity=".7"><path d="M120 0V46M330 0V46M540 0V46M750 0V46M960 0V46M1170 0V46"/></g>
 
-    <aside class="controls" aria-label="Shot controls">
-      <div class="power v" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
-      <div class="pwrlabel"><b id="pwrNum"></b><span id="pwrKmh"></span></div>
-      <div class="power h" id="powerH" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
-      <div class="english">
-        <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
-        <div class="read" id="engRead"></div>
-        <button class="link" id="engCenter">Centre hit</button>
-      </div>
-      <button class="shoot" id="shoot">Shoot</button>
-    </aside>
-  </main>
+      <!-- the view out of the open door -->
+      <g clip-path="url(#door)">
+        <rect x="334" y="150" width="532" height="400" fill="url(#sky)"/>
+        <circle cx="610" cy="418" r="120" fill="url(#sun)"/>
+        <g fill="#ffb0a0" opacity=".55"><ellipse cx="470" cy="300" rx="96" ry="9"/><ellipse cx="740" cy="272" rx="120" ry="8"/><ellipse cx="640" cy="346" rx="160" ry="7"/><ellipse cx="400" cy="372" rx="70" ry="6"/></g>
+        <g fill="#122a31">
+          <rect x="352" y="404" width="64" height="30"/><path d="M346 404L384 384L422 404Z"/>
+          <rect x="716" y="408" width="84" height="26"/><path d="M710 408L758 388L806 408Z"/>
+          <rect x="560" y="414" width="44" height="20"/>
+        </g>
+        <g fill="#ffd27a"><rect x="362" y="414" width="8" height="8"/><rect x="380" y="414" width="8" height="8"/><rect x="730" y="416" width="9" height="8"/><rect x="760" y="416" width="9" height="8"/></g>
+        <g fill="#0b1b21" stroke="#0b1b21" stroke-linecap="round">
+          <path d="M520 436Q528 390 512 352" fill="none" stroke-width="5"/><use href="#palm" transform="translate(512 352) scale(.55)"/>
+          <path d="M692 436Q704 380 700 332" fill="none" stroke-width="6"/><use href="#palm" transform="translate(700 332) scale(.66)"/>
+          <path d="M404 446Q434 350 412 254" fill="none" stroke-width="10"/><use href="#palm" transform="translate(412 254) scale(1.05)"/>
+          <path d="M812 446Q784 340 800 228" fill="none" stroke-width="11"/><use href="#palm" transform="translate(800 228) scale(1.2)"/>
+        </g>
+        <rect x="334" y="432" width="532" height="100" fill="url(#ground)"/>
+        <path d="M334 470L866 458V500L334 510Z" fill="#3a5d62" opacity=".5"/>
+        <ellipse cx="600" cy="436" rx="150" ry="6" fill="#ffc66d" opacity=".35"/>
+      </g>
+      <!-- door frame, tracks and the rolled-up door -->
+      <rect x="320" y="150" width="14" height="380" fill="#161f26"/><rect x="866" y="150" width="14" height="380" fill="#161f26"/>
+      <rect x="320" y="150" width="560" height="56" fill="#aeb8bd"/>
+      <g stroke="#6f7c84" stroke-width="2"><path d="M320 162H880M320 174H880M320 186H880M320 198H880"/></g>
+      <rect x="320" y="206" width="560" height="26" fill="#000" opacity=".22"/>
+      <rect x="320" y="516" width="560" height="10" fill="#7d878d"/>
 
-  <div class="panels">
-    <section class="panel">
-      <h3>Practice</h3>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn" id="bRetry">Retry same shot</button>
-        <button class="btn" id="bNew">New layout</button>
-        <button class="btn" id="bOpen">Opening position</button>
-      </div>
-      <div class="row" style="margin-bottom:10px">
-        <label class="toggle"><input type="checkbox" id="tAim" checked> Aim line</label>
-        <label class="toggle"><input type="checkbox" id="tTrail" checked> Path trail</label>
-        <label class="toggle"><input type="checkbox" id="tNums" checked> Diamond numbers</label>
-        <label class="toggle"><input type="checkbox" id="tSquirt" checked> Cue deflection</label>
-      </div>
-      <div class="row" style="align-items:center">
-        <span class="note">Playback</span>
-        <div class="seg" role="group" aria-label="Playback speed">
-          <button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button>
-        </div>
-      </div>
-      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim, then trim with Fine aim. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
-    </section>
-    <section class="panel">
-      <h3>Shot report</h3>
-      <ol class="report" id="report"><li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li></ol>
-      <p class="note" style="margin:10px 0 0">Diamonds are counted from the left corner on the long rails (0 to 8) and from the bottom corner on the short rails (0 to 4). Three cushions must be touched before the second ball.</p>
-    </section>
-  </div>
-</div>
+      <!-- neon palm sign -->
+      <g filter="url(#glow)" fill="none" stroke-linecap="round" stroke-width="4">
+        <path d="M600 134Q611 114 603 92" stroke="#ff5fa2"/>
+        <path d="M603 92q-30-6-44 22M603 92q-14-26-40-20M603 92q8-28 32-26M603 92q30-4 45 20M603 92q20-18 42-10" stroke="#46f0e0"/>
+      </g>
 
-<script>
-/* Three-cushion billiards physics. SI units. x right, y up, z up from the cloth.
-   Ball state: position, velocity, angular velocity (wx, wy, wz) and an orientation matrix for drawing. */
-const Physics = (() => {
-  const C = {
-    L: 2.84, W: 1.42,            // playing surface, nose to nose (m)
-    R: 0.03075, m: 0.21, g: 9.81,
-    muS: 0.2,                    // ball on cloth, sliding
-    muR: 0.010,                  // ball on cloth, rolling resistance
-    alphaZ: 10,                  // decay of side spin about the vertical axis (rad/s^2)
-    muB: 0.06, eB: 0.93,         // ball to ball friction and restitution
-    muC: 0.2,                    // ball to cushion friction
-    cushionSin: 0.27,            // height of cushion contact above ball centre, as a fraction of R
-    cueMass: 0.5, eTip: 0.75,    // cue and tip
-    squirt: 0.035                // cue ball deflection (rad) per unit of side offset in radii
-  };
-  const I = () => 0.4 * C.m * C.R * C.R;
+      <!-- left wall: pegboard and cue rack -->
+      <rect x="38" y="108" width="228" height="140" rx="4" fill="#6b4f32"/><rect x="38" y="108" width="228" height="140" rx="4" fill="url(#peg)"/>
+      <g fill="#10171c" stroke="#10171c" stroke-linecap="round">
+        <rect x="64" y="128" width="12" height="62" rx="3"/><circle cx="70" cy="126" r="11"/>
+        <rect x="120" y="130" width="64" height="9" rx="3"/><rect x="120" y="150" width="44" height="9" rx="3"/>
+        <path d="M206 128L238 128L246 190L212 196Z"/>
+        <rect x="108" y="188" width="90" height="12" rx="3" fill="#c9a24a" stroke="none"/>
+      </g>
+      <g>
+        <rect x="52" y="326" width="176" height="22" rx="3" fill="url(#woodDark)"/><rect x="52" y="474" width="176" height="22" rx="3" fill="url(#woodDark)"/>
+        <g stroke-linecap="round">
+          <path d="M72 290V480M104 290V480M136 290V480M168 290V480M200 290V480" stroke="#d6a766" stroke-width="7"/>
+          <path d="M72 420V480M104 420V480M136 420V480M168 420V480M200 420V480" stroke="#1b110b" stroke-width="8"/>
+          <path d="M72 290V294M104 290V294M136 290V294M168 290V294M200 290V294" stroke="#2d6cb0" stroke-width="7"/>
+        </g>
+      </g>
 
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      <!-- right wall: surfboard and mini fridge -->
+      <g transform="rotate(7 990 330)">
+        <ellipse cx="990" cy="330" rx="40" ry="208" fill="#ff6b57"/><path d="M990 128V532" stroke="#fff3df" stroke-width="5" opacity=".85"/>
+        <ellipse cx="990" cy="330" rx="40" ry="208" fill="none" stroke="#fff3df" stroke-opacity=".5" stroke-width="3"/>
+        <path d="M978 520l12 30l12-30Z" fill="#14202a"/>
+      </g>
+      <g><rect x="1046" y="374" width="116" height="186" rx="6" fill="#dfe6e8"/><rect x="1046" y="374" width="116" height="186" rx="6" fill="none" stroke="#9aa7ad" stroke-width="2"/>
+        <rect x="1056" y="408" width="6" height="52" rx="3" fill="#8b979d"/><circle cx="1110" cy="470" r="14" fill="#ff5fa2"/><path d="M1102 470h16M1110 462v16" stroke="#fff" stroke-width="3"/>
+        <rect x="1046" y="556" width="116" height="8" fill="#000" opacity=".25"/></g>
 
-  function makeBall(x, y) {
-    return { x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, rot: [1, 0, 0, 0, 1, 0, 0, 0, 1] };
-  }
-  function create(pos) {
-    return { balls: pos.map(p => makeBall(p[0], p[1])), t: 0, events: [] };
-  }
+      <!-- ceiling fan and string lights -->
+      <g transform="translate(176 92)"><rect x="-3" y="-46" width="6" height="40" fill="#0b1217"/><ellipse rx="14" ry="6" fill="#161f26"/>
+        <g fill="#2b3944"><ellipse rx="86" ry="9" transform="rotate(-16)"/><ellipse rx="86" ry="9" transform="rotate(18)"/><ellipse rx="70" ry="8" transform="rotate(84)"/></g>
+        <ellipse rx="14" ry="6" fill="#161f26"/></g>
+      <path d="M0 96Q300 150 600 132T1200 98" fill="none" stroke="#0b1116" stroke-width="2"/>
+      <g fill="#ffd27a" filter="url(#glow)"><circle cx="60" cy="108" r="5"/><circle cx="160" cy="124" r="5"/><circle cx="260" cy="136" r="5"/><circle cx="360" cy="142" r="5"/><circle cx="460" cy="141" r="5"/><circle cx="740" cy="140" r="5"/><circle cx="840" cy="134" r="5"/><circle cx="940" cy="124" r="5"/><circle cx="1040" cy="111" r="5"/><circle cx="1140" cy="101" r="5"/></g>
 
-  /* Effective cushion restitution drops with impact speed. */
-  function cushionE(vn) { return Math.min(0.8, Math.max(0.45, 0.81 - 0.05 * vn)); }
+      <!-- gecko on the wall -->
+      <g transform="translate(898 262) rotate(-24)" fill="#7bd36a"><ellipse rx="18" ry="6"/><circle cx="22" cy="-1" r="6"/><path d="M-16 0Q-40 8-52-8" fill="none" stroke="#7bd36a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 4L10 14M-8 4L-12 14M6 -4L10 -14M-8 -4L-12 -14" stroke="#7bd36a" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="-3" r="1.3" fill="#10202a"/></g>
 
-  function advance(b, dt) {
-    const R = C.R;
-    const ux = b.vx - R * b.wy, uy = b.vy + R * b.wx;
-    const um = Math.hypot(ux, uy);
-    if (um > 1e-4) {
-      const lim = 3.5 * C.muS * C.g * dt;
-      if (um <= lim) {                       // sliding ends inside this step
-        b.vx -= ux / 3.5; b.vy -= uy / 3.5;
-        b.wx -= 5 * uy / (7 * R); b.wy += 5 * ux / (7 * R);
-      } else {
-        const ax = ux / um, ay = uy / um, a = C.muS * C.g * dt;
-        b.vx -= a * ax; b.vy -= a * ay;
-        b.wx -= 2.5 * a * ay / R; b.wy += 2.5 * a * ax / R;
-      }
-    } else {                                  // rolling
-      const s = Math.hypot(b.vx, b.vy), d = C.muR * C.g * dt;
-      if (s <= d) { b.vx = b.vy = 0; b.wx = b.wy = 0; }
-      else { const k = (s - d) / s; b.vx *= k; b.vy *= k; b.wy = b.vx / R; b.wx = -b.vy / R; }
-    }
-    if (b.wz !== 0) {
-      const d = C.alphaZ * dt;
-      if (Math.abs(b.wz) <= d) b.wz = 0; else b.wz -= Math.sign(b.wz) * d;
-    }
-    b.x += b.vx * dt; b.y += b.vy * dt;
-  }
+      <!-- concrete floor -->
+      <rect y="520" width="1200" height="280" fill="url(#floor)"/>
+      <g stroke="#000" stroke-opacity=".28" stroke-width="2"><path d="M600 520L-260 800M600 520L240 800M600 520L960 800M600 520L1460 800M0 590H1200M0 690H1200"/></g>
+      <ellipse cx="840" cy="716" rx="96" ry="16" fill="#000" opacity=".25"/>
+      <ellipse cx="600" cy="734" rx="352" ry="30" fill="#000" opacity=".55" filter="url(#soft)"/>
 
-  /* Impulse from a cushion whose inward normal is (nx, ny). Returns true if an impact happened. */
-  function cushion(b, nx, ny) {
-    const R = C.R, m = C.m;
-    const vin = b.vx * nx + b.vy * ny;
-    if (vin >= 0) return false;
-    const sn = C.cushionSin, cs = Math.sqrt(1 - sn * sn);
-    const n = [cs * nx, cs * ny, -sn];                 // contact normal, pointing slightly down
-    const r = [-R * n[0], -R * n[1], -R * n[2]];
-    const w = [b.wx, b.wy, b.wz];
-    const wr = cross(w, r);
-    const vc = [b.vx + wr[0], b.vy + wr[1], wr[2]];
-    const vn = dot(vc, n);
-    if (vn >= 0) return false;
-    const eEff = cushionE(-vin);
-    const e = (1 + eEff) / (cs * cs) - 1;              // the table absorbs the downward part
-    const Jn = -(1 + e) * vn * m;
-    const vt = [vc[0] - vn * n[0], vc[1] - vn * n[1], vc[2] - vn * n[2]];
-    const vtm = Math.hypot(vt[0], vt[1], vt[2]);
-    const P = [Jn * n[0], Jn * n[1], Jn * n[2]];
-    if (vtm > 1e-9) {
-      const Jt = Math.min(C.muC * Jn, m * vtm / 3.5);
-      P[0] -= Jt * vt[0] / vtm; P[1] -= Jt * vt[1] / vtm; P[2] -= Jt * vt[2] / vtm;
-    }
-    b.vx += P[0] / m; b.vy += P[1] / m;
-    const dw = cross(r, P), Iv = I();
-    b.wx += dw[0] / Iv; b.wy += dw[1] / Iv; b.wz += dw[2] / Iv;
-    return true;
-  }
+      <!-- table legs and apron -->
+      <path d="M322 658H364L356 744H330Z" fill="url(#woodDark)"/><path d="M836 658H878L870 744H844Z" fill="url(#woodDark)"/>
+      <rect x="400" y="662" width="400" height="76" fill="#0d0905" opacity=".75"/>
+      <path d="M476 662H500L498 724H480Z M700 662H724L722 724H704Z" fill="#1d120a"/>
+      <path d="M292 628H908V664H292Z" fill="url(#wood)"/><path d="M292 628H908" stroke="#c9a24a" stroke-width="2" opacity=".8"/><path d="M292 662H908" stroke="#1a0e07" stroke-width="3"/>
 
-  function collide(a, b) {
-    const R = C.R, m = C.m;
-    const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
-    if (d2 >= 4 * R * R) return false;
-    const d = Math.sqrt(d2) || 1e-9;
-    const nx = dx / d, ny = dy / d;
-    const over = 2 * R - d;
-    a.x -= nx * over / 2; a.y -= ny * over / 2; b.x += nx * over / 2; b.y += ny * over / 2;
-    const n = [nx, ny, 0], rA = [R * nx, R * ny, 0], rB = [-R * nx, -R * ny, 0];
-    const wa = cross([a.wx, a.wy, a.wz], rA), wb = cross([b.wx, b.wy, b.wz], rB);
-    const vr = [a.vx + wa[0] - b.vx - wb[0], a.vy + wa[1] - b.vy - wb[1], wa[2] - wb[2]];
-    const vn = dot(vr, n);
-    if (vn <= 0) return false;
-    const Pn = (1 + C.eB) * vn * m / 2;
-    const vt = [vr[0] - vn * nx, vr[1] - vn * ny, vr[2]];
-    const vtm = Math.hypot(vt[0], vt[1], vt[2]);
-    const P = [-Pn * nx, -Pn * ny, 0];                 // impulse on ball a
-    if (vtm > 1e-9) {
-      const Jt = Math.min(C.muB * Pn, m * vtm / 7);
-      P[0] -= Jt * vt[0] / vtm; P[1] -= Jt * vt[1] / vtm; P[2] -= Jt * vt[2] / vtm;
-    }
-    const Iv = I();
-    a.vx += P[0] / m; a.vy += P[1] / m; b.vx -= P[0] / m; b.vy -= P[1] / m;
-    const dA = cross(rA, P), dB = cross(rB, [-P[0], -P[1], -P[2]]);
-    a.wx += dA[0] / Iv; a.wy += dA[1] / Iv; a.wz += dA[2] / Iv;
-    b.wx += dB[0] / Iv; b.wy += dB[1] / Iv; b.wz += dB[2] / Iv;
-    return true;
-  }
+      <!-- table top -->
+      <path d="M382 488H818L908 628H292Z" fill="url(#wood)"/>
+      <path d="M382 488H818L908 628H292Z" fill="none" stroke="#c9a24a" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M402 497H798L878 618H322Z" fill="#144a70"/>
+      <path d="M414 503H786L862 610H338Z" fill="url(#cloth)"/>
+      <g fill="#eadfc6">
+        <path d="M368 624l5-5l5 5l-5 5Z M450 624l5-5l5 5l-5 5Z M530 624l5-5l5 5l-5 5Z M612 624l5-5l5 5l-5 5Z M694 624l5-5l5 5l-5 5Z M776 624l5-5l5 5l-5 5Z M858 624l5-5l5 5l-5 5Z" transform="translate(-18 -2)"/>
+        <path d="M446 493l3-3l3 3l-3 3Z M497 493l3-3l3 3l-3 3Z M548 493l3-3l3 3l-3 3Z M599 493l3-3l3 3l-3 3Z M650 493l3-3l3 3l-3 3Z M701 493l3-3l3 3l-3 3Z M752 493l3-3l3 3l-3 3Z"/>
+        <path d="M377 530l4-4l4 4l-4 4Z M355 565l4-4l4 4l-4 4Z M334 598l4-4l4 4l-4 4Z"/>
+        <path d="M815 530l4-4l4 4l-4 4Z M837 565l4-4l4 4l-4 4Z M858 598l4-4l4 4l-4 4Z" transform="translate(-6 0)"/>
+      </g>
+      <!-- lamp light on the cloth -->
+      <ellipse cx="600" cy="556" rx="250" ry="58" fill="#ffe9bd" opacity=".22"/>
 
-  const WALLS = [
-    { id: 'left', nx: 1, ny: 0 }, { id: 'right', nx: -1, ny: 0 },
-    { id: 'bottom', nx: 0, ny: 1 }, { id: 'top', nx: 0, ny: -1 }
-  ];
+      <!-- a three-cushion path -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M560 574L642 506L790 548L690 612L476 540" stroke="#ffffff" stroke-opacity=".5" stroke-width="7" filter="url(#glow)"/>
+        <path d="M560 574L642 506L790 548L690 612L476 540" stroke="#ffffff" stroke-width="2.4" stroke-dasharray="7 6"/>
+      </g>
+      <g font-family="Inter, sans-serif" font-weight="700" font-size="10" text-anchor="middle" fill="#1b1303">
+        <circle cx="642" cy="506" r="8" fill="#ffd27a"/><text x="642" y="509.5">1</text>
+        <circle cx="790" cy="548" r="8" fill="#ffd27a"/><text x="790" y="551.5">2</text>
+        <circle cx="690" cy="612" r="8" fill="#ffd27a"/><text x="690" y="615.5">3</text>
+      </g>
+      <!-- balls -->
+      <ellipse cx="480" cy="546" rx="14" ry="5" fill="#000" opacity=".4"/><circle cx="474" cy="534" r="12.5" fill="url(#bR)"/>
+      <ellipse cx="705" cy="555" rx="16" ry="5.6" fill="#000" opacity=".4"/><circle cx="698" cy="541" r="14.5" fill="url(#bY)"/>
+      <ellipse cx="568" cy="588" rx="19" ry="6.4" fill="#000" opacity=".45"/><circle cx="560" cy="572" r="17" fill="url(#bW)"/>
+      <g fill="#fff" opacity=".85"><ellipse cx="554" cy="565" rx="5" ry="3.3"/><ellipse cx="692" cy="535" rx="4.2" ry="2.8"/><ellipse cx="470" cy="529" rx="3.6" ry="2.4"/></g>
 
-  function step(w, dt) {
-    const { L, W, R } = C;
-    const bs = w.balls;
-    for (let i = 0; i < bs.length; i++) advance(bs[i], dt);
-    for (let i = 0; i < bs.length; i++) {
-      const b = bs[i];
-      for (const wl of WALLS) {
-        const hit = (wl.id === 'left' && b.x < R) || (wl.id === 'right' && b.x > L - R) ||
-                    (wl.id === 'bottom' && b.y < R) || (wl.id === 'top' && b.y > W - R);
-        if (!hit) continue;
-        const spd = Math.hypot(b.vx, b.vy);
-        const x0 = b.x, y0 = b.y;
-        if (wl.nx) b.x = wl.id === 'left' ? R : L - R;
-        if (wl.ny) b.y = wl.id === 'bottom' ? R : W - R;
-        if (cushion(b, wl.nx, wl.ny)) w.events.push({ type: 'cushion', ball: i, wall: wl.id, x: b.x, y: b.y, t: w.t, speed: spd });
-      }
-    }
-    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
-      if (collide(bs[i], bs[j])) w.events.push({ type: 'ball', a: i, b: j, t: w.t, x: (bs[i].x + bs[j].x) / 2, y: (bs[i].y + bs[j].y) / 2 });
-    }
-    w.t += dt;
-  }
+      <!-- pendant lamp over the table -->
+      <g stroke="#0a1015" stroke-width="3"><path d="M468 0V298M732 0V298"/></g>
+      <path d="M452 336L748 336L930 654L270 654Z" fill="url(#cone)" style="mix-blend-mode:screen"/>
+      <rect x="440" y="296" width="320" height="38" rx="6" fill="#14352c"/><rect x="440" y="296" width="320" height="8" rx="4" fill="#245a49"/>
+      <rect x="440" y="331" width="320" height="6" rx="3" fill="#c9a24a"/>
+      <rect x="452" y="336" width="296" height="6" rx="3" fill="#fff0c4" filter="url(#glow)"/>
 
-  function moving(b) {
-    return Math.abs(b.vx) > 1e-4 || Math.abs(b.vy) > 1e-4 || Math.abs(b.wz) > 1e-3 || Math.abs(b.wx) + Math.abs(b.wy) > 1e-3;
-  }
-  function anyMoving(w) { return w.balls.some(moving); }
+      <rect width="1200" height="800" fill="url(#vignette)"/>
+    </svg>
+  </section>
 
-  /* Rotate a ball's orientation matrix by angular velocity w over dt, for drawing the markers. */
-  function spinRot(b, dt) {
-    const wx = b.wx, wy = b.wy, wz = b.wz, mag = Math.hypot(wx, wy, wz);
-    if (mag < 1e-6) return;
-    const th = mag * dt, ax = wx / mag, ay = wy / mag, az = wz / mag;
-    const c = Math.cos(th), s = Math.sin(th), t = 1 - c;
-    const Rm = [t * ax * ax + c, t * ax * ay - s * az, t * ax * az + s * ay,
-                t * ax * ay + s * az, t * ay * ay + c, t * ay * az - s * ax,
-                t * ax * az - s * ay, t * ay * az + s * ax, t * az * az + c];
-    const M = b.rot, N = new Array(9);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
-      N[i * 3 + j] = Rm[i * 3] * M[j] + Rm[i * 3 + 1] * M[3 + j] + Rm[i * 3 + 2] * M[6 + j];
-    b.rot = N;
-  }
-
-  /* Ball speed of a centred hit for a given cue speed. */
-  function centredSpeed(V) { return (1 + C.eTip) * V / (1 / C.m + 1 / C.cueMass) / C.m; }
-  function cueSpeedFor(ballSpeed) { return ballSpeed * (1 / C.m + 1 / C.cueMass) * C.m / (1 + C.eTip); }
-
-  /* Strike a ball. angle: aim direction (rad). V: cue speed (m/s). a: offset to the right, b: offset up, both in metres. */
-  function strike(ball, angle, V, a, b, useSquirt) {
-    const R = C.R, m = C.m;
-    const q = (a * a + b * b) / (R * R);
-    const P = (1 + C.eTip) * V / ((1 + 2.5 * q) / m + 1 / C.cueMass);
-    let ang = angle;
-    if (useSquirt) ang += C.squirt * (a / R);           // ball squirts away from the side struck
-    const dx = Math.cos(ang), dy = Math.sin(ang);
-    const Iv = I();
-    ball.vx = P / m * dx; ball.vy = P / m * dy;
-    ball.wz = P * a / Iv;
-    ball.wx = P * b / Iv * (-dy);
-    ball.wy = P * b / Iv * dx;
-    return P / m;
-  }
-
-  /* Run until everything stops. Returns elapsed simulated time. */
-  function settle(w, maxT = 60, dt = 0.0005) {
-    const t0 = w.t;
-    while (anyMoving(w) && w.t - t0 < maxT) step(w, dt);
-    return w.t - t0;
-  }
-
-  return { C, create, step, anyMoving, moving, spinRot, strike, settle, centredSpeed, cueSpeedFor, makeBall };
-})();
-
-</script>
-<script>
-(() => {
-  'use strict';
-  const { C } = Physics, L = C.L, W = C.W, R = C.R;
-  const $ = id => document.getElementById(id);
-  const tbl = $('table'), ctx = tbl.getContext('2d');
-  const eng = $('english'), ectx = eng.getContext('2d');
-  const NAMES = ['White', 'Yellow', 'Red'];
-  const TONES = [['#ffffff', '#efeadb', '#b9b39e'], ['#fff1a8', '#f0c22b', '#a07808'], ['#ff927a', '#c63a24', '#751808']];
-  const DOTCOL = ['#3b4a63', '#6b4e00', '#f6d6cf'];
-  const WALL = { left: 'left short rail', right: 'right short rail', bottom: 'bottom long rail', top: 'top long rail' };
-  const MARGIN = 0.13, DIAM_AT = 0.075;
-  const DOTS = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
-    [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
-
-  const S = {
-    phase: 'aim', world: null, start: null, aim: 0, fine: 0, power: 0.38, a: 0, b: 0,
-    trail: [[], [], []], marks: [], rec: null, speed: 1, lastSample: 0, evIdx: 0,
-    set: { aim: true, trail: true, nums: true, squirt: true },
-    stats: { att: 0, pts: 0, run: 0, best: 0 }
-  };
-  try { const s = JSON.parse(localStorage.getItem('cushionlab.stats')); if (s && typeof s.att === 'number') S.stats = s; } catch (e) {}
-  const saveStats = () => { try { localStorage.setItem('cushionlab.stats', JSON.stringify(S.stats)); } catch (e) {} };
-
-  /* ---------- layouts ---------- */
-  function openingLayout() { return [[L * 0.25, W / 2 - 0.155], [L * 0.25, W / 2], [L * 0.75, W / 2]]; }
-  function randomLayout() {
-    for (let k = 0; k < 500; k++) {
-      const p = [0, 1, 2].map(() => [R * 4 + Math.random() * (L - 8 * R), R * 4 + Math.random() * (W - 8 * R)]);
-      let ok = true;
-      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]) < 0.28) ok = false;
-      if (ok) return p;
-    }
-    return openingLayout();
-  }
-  function setLayout(pos, aimAtYellow) {
-    S.start = pos.map(p => p.slice());
-    S.world = Physics.create(pos);
-    S.trail = [[], [], []]; S.marks = []; S.rec = null; S.phase = 'aim';
-    const [w, y] = [pos[0], pos[1]];
-    S.aim = Math.atan2(y[1] - w[1], y[0] - w[0]); S.fine = 0; $('fine').value = 0;
-    hideResult(); updateStatus(); updateAimOut(); dirty = true;
-  }
-
-  /* ---------- view ---------- */
-  const mqWide = window.matchMedia('(min-width: 760px)');
-  let V = { portrait: false, s: 1, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
-  let dirty = true;
-  function layout() {
-    const wrap = $('tablewrap');
-    const col = wrap.parentElement.clientWidth;
-    if (!col) return;
-    const portrait = !mqWide.matches;
-    const tw = (portrait ? W : L) + 2 * MARGIN, th = (portrait ? L : W) + 2 * MARGIN;
-    const cw = Math.floor(col), ch = Math.round(cw * th / tw);
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    tbl.style.width = cw + 'px'; tbl.style.height = ch + 'px';
-    tbl.width = Math.round(cw * dpr); tbl.height = Math.round(ch * dpr);
-    const s = cw / tw;
-    V = { portrait, s, ox: MARGIN * s, oy: MARGIN * s, cw, ch, dpr };
-    const es = portrait ? 84 : 132;
-    eng.style.width = eng.style.height = es + 'px'; eng.width = eng.height = Math.round(es * dpr);
-    dirty = true; drawEnglish(); updatePower();
-  }
-  const P = (x, y) => V.portrait ? [V.ox + (W - y) * V.s, V.oy + (L - x) * V.s] : [V.ox + x * V.s, V.oy + (W - y) * V.s];
-  const unP = (sx, sy) => V.portrait ? { x: L - (sy - V.oy) / V.s, y: W - (sx - V.ox) / V.s } : { x: (sx - V.ox) / V.s, y: W - (sy - V.oy) / V.s };
-
-  /* ---------- aiming ---------- */
-  const aimAngle = () => S.aim + S.fine * Math.PI / 180;
-  const speedOf = p => 0.4 + 8.1 * Math.pow(p, 1.7);
-  function updateAimOut() {
-    let d = (S.aim * 180 / Math.PI) % 360; if (d < 0) d += 360;
-    $('aimOut').textContent = (d + S.fine).toFixed(2) + '°';
-  }
-  function pointerWorld(e) {
-    const r = tbl.getBoundingClientRect();
-    return unP(e.clientX - r.left, e.clientY - r.top);
-  }
-  let dragging = false;
-  function aimFrom(e) {
-    if (S.phase === 'run') return;
-    const q = pointerWorld(e), c = S.world.balls[0];
-    if (Math.hypot(q.x - c.x, q.y - c.y) < 4 * R) return;
-    if (S.phase === 'done') beginNext();
-    S.aim = Math.atan2(q.y - c.y, q.x - c.x); updateAimOut(); dirty = true;
-  }
-  tbl.addEventListener('pointerdown', e => { dragging = true; tbl.setPointerCapture(e.pointerId); aimFrom(e); });
-  tbl.addEventListener('pointermove', e => { if (dragging) aimFrom(e); });
-  tbl.addEventListener('pointerup', () => { dragging = false; });
-  tbl.addEventListener('pointercancel', () => { dragging = false; });
-  $('fine').addEventListener('input', e => { if (S.phase === 'done') beginNext(); S.fine = parseFloat(e.target.value); updateAimOut(); dirty = true; });
-
-  /* ---------- power ---------- */
-  function updatePower() {
-    const p = S.power, pct = Math.round(p * 100), sp = speedOf(p);
-    for (const el of [$('powerV'), $('powerH')]) {
-      const f = el.firstElementChild;
-      if (el.classList.contains('v')) { f.style.height = pct + '%'; f.style.width = ''; } else { f.style.width = pct + '%'; f.style.height = ''; }
-      el.setAttribute('aria-valuenow', pct);
-    }
-    $('pwrNum').textContent = sp.toFixed(1) + ' m/s';
-    $('pwrKmh').textContent = pct + '% · ' + (sp * 3.6).toFixed(0) + ' km/h';
-    dirty = true;
-  }
-  function bindPower(el) {
-    let on = false;
-    const set = e => {
-      const r = el.getBoundingClientRect();
-      const vertical = el.classList.contains('v');
-      const t = vertical ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
-      S.power = Math.min(1, Math.max(0.02, t)); if (S.phase === 'done') beginNext(); updatePower();
-    };
-    el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); set(e); });
-    el.addEventListener('pointermove', e => { if (on) set(e); });
-    el.addEventListener('pointerup', () => { on = false; });
-    el.addEventListener('pointercancel', () => { on = false; });
-    el.addEventListener('keydown', e => {
-      const k = { ArrowUp: .02, ArrowRight: .02, ArrowDown: -.02, ArrowLeft: -.02 }[e.key];
-      if (k) { e.preventDefault(); e.stopPropagation(); S.power = Math.min(1, Math.max(0.02, S.power + k)); updatePower(); }
-    });
-  }
-  bindPower($('powerV')); bindPower($('powerH'));
-  [0.25, 0.5, 0.75].forEach(f => ['powerV', 'powerH'].forEach(id => {
-    const t = document.createElement('div'); t.className = 'tick'; t.dataset.f = f; $(id).appendChild(t);
-    if (id === 'powerV') t.style.bottom = f * 100 + '%'; else t.style.left = f * 100 + '%';
-  }));
-
-  /* ---------- english (cue tip position) ---------- */
-  const LIM = 0.5;
-  function drawEnglish() {
-    const w = eng.width, c = w / 2, r = w / 2 - 3 * V.dpr;
-    ectx.clearRect(0, 0, w, w);
-    const g = ectx.createRadialGradient(c - r * .3, c - r * .35, r * .1, c, c, r);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#efeadb'); g.addColorStop(1, '#b9b39e');
-    ectx.fillStyle = g; ectx.beginPath(); ectx.arc(c, c, r, 0, 7); ectx.fill();
-    ectx.strokeStyle = 'rgba(40,50,70,.35)'; ectx.lineWidth = V.dpr;
-    ectx.beginPath(); ectx.moveTo(c - r, c); ectx.lineTo(c + r, c); ectx.moveTo(c, c - r); ectx.lineTo(c, c + r); ectx.stroke();
-    ectx.setLineDash([4 * V.dpr, 3 * V.dpr]); ectx.strokeStyle = 'rgba(165,61,40,.8)';
-    ectx.beginPath(); ectx.arc(c, c, r * LIM, 0, 7); ectx.stroke(); ectx.setLineDash([]);
-    ectx.fillStyle = '#1a60a8'; ectx.strokeStyle = '#fff'; ectx.lineWidth = 1.5 * V.dpr;
-    ectx.beginPath(); ectx.arc(c + S.a * r, c - S.b * r, Math.max(4, r * 0.12), 0, 7); ectx.fill(); ectx.stroke();
-    const mm = v => Math.round(Math.abs(v) * R * 1000);
-    const side = mm(S.a) < 1 ? 'no side' : mm(S.a) + ' mm ' + (S.a > 0 ? 'right' : 'left');
-    const hi = mm(S.b) < 1 ? 'centre height' : mm(S.b) + ' mm ' + (S.b > 0 ? 'high' : 'low');
-    $('engRead').innerHTML = side + '<br>' + hi;
-  }
-  let engDrag = false;
-  function engSet(e) {
-    const rc = eng.getBoundingClientRect(), r = rc.width / 2 - 3;
-    let a = (e.clientX - rc.left - rc.width / 2) / r, b = -(e.clientY - rc.top - rc.height / 2) / r;
-    const m = Math.hypot(a, b); if (m > LIM) { a *= LIM / m; b *= LIM / m; }
-    if (m < 0.05) { a = 0; b = 0; }
-    S.a = a; S.b = b; if (S.phase === 'done') beginNext(); drawEnglish();
-  }
-  eng.addEventListener('pointerdown', e => { engDrag = true; eng.setPointerCapture(e.pointerId); engSet(e); });
-  eng.addEventListener('pointermove', e => { if (engDrag) engSet(e); });
-  eng.addEventListener('pointerup', () => { engDrag = false; });
-  eng.addEventListener('pointercancel', () => { engDrag = false; });
-  $('engCenter').addEventListener('click', () => { S.a = 0; S.b = 0; drawEnglish(); });
-
-  /* ---------- shot flow ---------- */
-  function beginNext() {   // accept where the balls stopped as the new starting layout
-    const pos = S.world.balls.map(b => [b.x, b.y]);
-    S.start = pos; S.world = Physics.create(pos);
-    S.trail = [[], [], []]; S.marks = []; S.phase = 'aim'; hideResult(); updateStatus(); dirty = true;
-  }
-  function shoot() {
-    if (S.phase === 'run') return;
-    if (S.phase === 'done') beginNext();
-    S.start = S.world.balls.map(b => [b.x, b.y]);
-    S.world = Physics.create(S.start);
-    const w = S.world;
-    Physics.strike(w.balls[0], aimAngle(), Physics.cueSpeedFor(speedOf(S.power)), S.a * R, S.b * R, S.set.squirt);
-    S.trail = [[], [], []]; S.marks = []; S.evIdx = 0; S.lastSample = -1;
-    S.rec = { cushions: 0, hit: [], decided: false, point: false, log: [], reason: '' };
-    S.phase = 'run'; hideResult(); sample(true); updateStatus(); renderReport(); $('shoot').disabled = true; dirty = true;
-  }
-  function retry() { setLayoutKeepAim(S.start); }
-  function setLayoutKeepAim(pos) {
-    const keep = [S.aim, S.fine];
-    setLayout(pos); S.aim = keep[0]; S.fine = keep[1]; $('fine').value = S.fine; updateAimOut();
-    $('shoot').disabled = false; renderReport(true);
-  }
-  function sample(force) {
-    const w = S.world;
-    if (!force && w.t - S.lastSample < 0.008) return;
-    S.lastSample = w.t;
-    w.balls.forEach((b, i) => {
-      const t = S.trail[i], l = t[t.length - 1];
-      if (!l || Math.hypot(b.x - l[0], b.y - l[1]) > 0.002) t.push([b.x, b.y]);
-    });
-  }
-  const diamond = (wall, x, y) => (wall === 'bottom' || wall === 'top') ? x / (L / 8) : y / (W / 4);
-  function processEvents() {
-    const w = S.world, rec = S.rec;
-    for (; S.evIdx < w.events.length; S.evIdx++) {
-      const e = w.events[S.evIdx];
-      if (e.type === 'cushion' && e.ball === 0) {
-        rec.cushions++;
-        const d = diamond(e.wall, e.x, e.y);
-        rec.log.push({ k: 'c', n: rec.cushions, wall: e.wall, d });
-        S.marks.push({ n: rec.cushions, wall: e.wall, x: e.x, y: e.y });
-      } else if (e.type === 'ball' && (e.a === 0 || e.b === 0)) {
-        const o = e.a === 0 ? e.b : e.a;
-        if (rec.hit.includes(o)) continue;
-        rec.hit.push(o);
-        rec.log.push({ k: 'b', o, c: rec.cushions });
-        S.marks.push({ o, x: e.x, y: e.y });
-        if (rec.hit.length === 2 && !rec.decided) {
-          rec.decided = true; rec.cushAt = rec.cushions; rec.point = rec.cushions >= 3;
-          rec.reason = rec.point ? '' : 'The second ball was touched after ' + rec.cushions + ' cushion' + (rec.cushions === 1 ? '' : 's') + '. It needs 3.';
-        }
-      }
-    }
-  }
-  function advance(simDt) {
-    const w = S.world, h = 0.0005, n = Math.max(1, Math.ceil(simDt / h));
-    for (let i = 0; i < n; i++) {
-      Physics.step(w, h); processEvents(); sample();
-      if (!Physics.anyMoving(w)) { w.balls.forEach(b => Physics.spinRot(b, 0)); finish(); return; }
-    }
-    w.balls.forEach(b => Physics.spinRot(b, n * h));
-    updateStatus();
-  }
-  function finish() {
-    const rec = S.rec; S.phase = 'done'; sample(true);
-    if (!rec.decided) {
-      rec.reason = rec.hit.length === 0 ? 'The cue ball did not touch either ball.' :
-        'The cue ball only touched the ' + NAMES[rec.hit[0]].toLowerCase() + ' ball. It must touch both.';
-    }
-    const st = S.stats; st.att++;
-    if (rec.point) { st.pts++; st.run++; st.best = Math.max(st.best, st.run); } else st.run = 0;
-    saveStats(); renderStats(); updateStatus(); renderReport();
-    $('shoot').disabled = false;
-    const box = $('result'); box.className = 'result ' + (rec.point ? 'good' : 'bad');
-    $('rTitle').textContent = rec.point ? 'Point' : 'No point';
-    $('rText').textContent = rec.point
-      ? NAMES[rec.hit[0]] + ' first, then ' + NAMES[rec.hit[1]] + ' after ' + rec.cushAt + ' cushions.'
-      : rec.reason;
-    $('rNext').className = rec.point ? 'primary' : ''; $('rRetry').className = rec.point ? '' : 'primary';
-    box.hidden = false; dirty = true;
-  }
-  function skip() {
-    if (S.phase !== 'run') return;
-    for (let i = 0; i < 200000 && S.phase === 'run'; i++) advance(0.0005);
-    dirty = true;
-  }
-  const hideResult = () => { $('result').hidden = true; $('shoot').disabled = false; };
-
-  /* ---------- text panels ---------- */
-  function renderStats() {
-    const s = S.stats; $('sPts').textContent = s.pts + '/' + s.att; $('sRun').textContent = s.run; $('sBest').textContent = s.best;
-  }
-  let statusKey = '';
-  function updateStatus() {
-    const rec = S.rec, el = $('status');
-    $('skip').hidden = S.phase !== 'run';
-    const n = rec ? rec.cushions : 0, h1 = !!(rec && rec.hit.includes(1)), h2 = !!(rec && rec.hit.includes(2));
-    const key = n + '|' + h1 + '|' + h2;
-    if (key === statusKey) return;
-    statusKey = key; el.textContent = '';
-    const add = (t, ok) => { const c = document.createElement('span'); c.className = 'chip' + (ok ? ' ok' : ''); c.textContent = t; el.appendChild(c); };
-    add('Cushions ' + n + ' / 3', n >= 3);
-    add('Yellow' + (h1 ? ' touched' : ''), h1);
-    add('Red' + (h2 ? ' touched' : ''), h2);
-  }
-  function renderReport(clear) {
-    const ol = $('report'); ol.textContent = '';
-    const rec = S.rec;
-    if (clear || !rec) { ol.innerHTML = '<li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li>'; return; }
-    const li = (n, html) => { const e = document.createElement('li'); e.innerHTML = '<span class="n">' + n + '</span><span>' + html + '</span>'; ol.appendChild(e); };
-    const e0 = S.world.events.length;
-    li('•', 'Shot: <b>' + (speedOf(S.power)).toFixed(1) + ' m/s</b>, ' + (S.a === 0 && S.b === 0 ? 'centre ball' : 'tip ' + Math.round(Math.abs(S.a) * R * 1000) + ' mm ' + (S.a > 0 ? 'right' : S.a < 0 ? 'left' : '') + (S.b ? ' ' + Math.round(Math.abs(S.b) * R * 1000) + ' mm ' + (S.b > 0 ? 'high' : 'low') : '')));
-    rec.log.forEach(l => {
-      if (l.k === 'c') li(l.n, 'Cushion on the <b>' + WALL[l.wall] + '</b>, diamond <b>' + l.d.toFixed(1) + '</b>');
-      else li('●', 'Touched the <b>' + NAMES[l.o].toLowerCase() + '</b> ball after ' + l.c + ' cushion' + (l.c === 1 ? '' : 's'));
-    });
-    if (S.phase === 'done') li(S.rec.point ? '✓' : '✗', S.rec.point ? 'Scored.' : rec.reason);
-  }
-
-  /* ---------- drawing ---------- */
-  function poly(pts) { ctx.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
-  const rectW = (x0, y0, x1, y1) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-  function drawTable() {
-    const s = V.s;
-    const wood = ctx.createLinearGradient(0, 0, V.cw, V.ch);
-    wood.addColorStop(0, '#4d3020'); wood.addColorStop(.5, '#38210f'); wood.addColorStop(1, '#2b180c');
-    ctx.fillStyle = wood; ctx.fillRect(0, 0, V.cw, V.ch);
-    const cu = 0.04;
-    rectW(-cu, -cu, L + cu, W + cu); ctx.fillStyle = '#144a70'; ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-    const c0 = P(L / 2, W / 2), cloth = ctx.createRadialGradient(c0[0], c0[1], 10, c0[0], c0[1], Math.max(V.cw, V.ch) * .7);
-    cloth.addColorStop(0, '#2b80b5'); cloth.addColorStop(1, '#1b5f8c');
-    rectW(0, 0, L, W); ctx.fillStyle = cloth; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.stroke();
-    // spots
-    ctx.fillStyle = 'rgba(255,255,255,.22)';
-    [0.25, 0.5, 0.75].forEach(f => { const q = P(L * f, W / 2); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(1.5, s * 0.006), 0, 7); ctx.fill(); });
-    // diamonds
-    const dh = 0.013;
-    const dia = (x, y, label, dx, dy) => {
-      poly([[x - dh, y], [x, y + dh], [x + dh, y], [x, y - dh]]); ctx.fillStyle = '#eadfc6'; ctx.fill();
-      if (S.set.nums) { const q = P(x + dx, y + dy); ctx.fillStyle = 'rgba(234,223,198,.7)'; ctx.fillText(label, q[0], q[1]); }
-    };
-    ctx.font = '600 ' + Math.max(8, Math.round(s * 0.034)) + 'px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let k = 1; k <= 7; k++) { dia(k * L / 8, -DIAM_AT, k, 0, -0.035); dia(k * L / 8, W + DIAM_AT, k, 0, 0.035); }
-    for (let k = 1; k <= 3; k++) { dia(-DIAM_AT, k * W / 4, k, -0.035, 0); dia(L + DIAM_AT, k * W / 4, k, 0.035, 0); }
-  }
-  function drawTrails() {
-    if (!S.set.trail) return;
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    [2, 1, 0].forEach(i => {
-      const t = S.trail[i]; if (t.length < 2) return;
-      ctx.beginPath(); t.forEach((p, k) => { const q = P(p[0], p[1]); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
-      ctx.strokeStyle = i === 0 ? 'rgba(255,255,255,.75)' : TONES[i][1] + '99'; ctx.lineWidth = i === 0 ? 2.2 : 1.6; ctx.stroke();
-    });
-    S.marks.forEach(m => {
-      if (m.n) {
-        const x = m.wall === 'left' ? 0 : m.wall === 'right' ? L : m.x, y = m.wall === 'bottom' ? 0 : m.wall === 'top' ? W : m.y;
-        const q = P(x, y), r = Math.max(7, V.s * 0.028);
-        ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = '#d9ae4a'; ctx.fill();
-        ctx.fillStyle = '#1b1303'; ctx.font = '700 ' + Math.round(r * 1.25) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(m.n, q[0], q[1] + 0.5);
-      } else {
-        const q = P(m.x, m.y); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(4, V.s * 0.014), 0, 7);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      }
-    });
-  }
-  function drawBall(b, i) {
-    const s = V.s, r = R * s, c = P(b.x, b.y), t = TONES[i];
-    const sh = ctx.createRadialGradient(c[0] + r * .3, c[1] + r * .4, r * .2, c[0] + r * .3, c[1] + r * .4, r * 1.35);
-    sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(c[0] + r * .3, c[1] + r * .4, r * 1.35, 0, 7); ctx.fill();
-    const g = ctx.createRadialGradient(c[0] - r * .35, c[1] - r * .4, r * .1, c[0], c[1], r);
-    g.addColorStop(0, t[0]); g.addColorStop(.55, t[1]); g.addColorStop(1, t[2]);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.fill();
-    const M = b.rot;
-    DOTS.forEach((d, k) => {
-      const wz = M[6] * d[0] + M[7] * d[1] + M[8] * d[2];
-      if (wz < 0.05) return;
-      const wx = M[0] * d[0] + M[1] * d[1] + M[2] * d[2], wy = M[3] * d[0] + M[4] * d[1] + M[5] * d[2];
-      const q = P(b.x + R * wx, b.y + R * wy);
-      ctx.beginPath(); ctx.arc(q[0], q[1], r * (k === 0 ? 0.17 : 0.1) * (0.35 + 0.65 * wz), 0, 7);
-      ctx.fillStyle = DOTCOL[i]; ctx.globalAlpha = k === 0 ? 0.95 : 0.7; ctx.fill(); ctx.globalAlpha = 1;
-    });
-    ctx.beginPath(); ctx.arc(c[0] - r * .38, c[1] - r * .42, r * .2, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
-  }
-  function drawAim() {
-    const w = S.world, c = w.balls[0], ang = aimAngle(), dx = Math.cos(ang), dy = Math.sin(ang);
-    let tMin = 1e9, hitBall = -1;
-    const wallT = (p, d, lo, hi) => d > 1e-9 ? (hi - p) / d : d < -1e-9 ? (lo - p) / d : 1e9;
-    tMin = Math.min(wallT(c.x, dx, R, L - R), wallT(c.y, dy, R, W - R));
-    for (let k = 1; k < 3; k++) {
-      const q = w.balls[k], fx = c.x - q.x, fy = c.y - q.y, bb = fx * dx + fy * dy, cc = fx * fx + fy * fy - 4 * R * R, disc = bb * bb - cc;
-      if (disc >= 0) { const t = -bb - Math.sqrt(disc); if (t > 0 && t < tMin) { tMin = t; hitBall = k; } }
-    }
-    const e = P(c.x + dx * tMin, c.y + dy * tMin);
-    if (S.set.aim) {
-      const a = P(c.x, c.y);
-      ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(e[0], e[1], R * V.s, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
-      if (hitBall > 0) {
-        const q = w.balls[hitBall], gx = c.x + dx * tMin, gy = c.y + dy * tMin, nx = (q.x - gx) / (2 * R), ny = (q.y - gy) / (2 * R);
-        const p0 = P(q.x, q.y), p1 = P(q.x + nx * 0.35, q.y + ny * 0.35);
-        ctx.setLineDash([2, 4]); ctx.strokeStyle = TONES[hitBall][1]; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.setLineDash([]);
-      }
-    }
-    // cue stick, pulled back by power, shifted by tip offset
-    const sx = dy, sy = -dx, gap = 0.012 + S.power * 0.1, off = S.a * R;
-    const tipx = c.x - dx * (R + gap) + sx * off, tipy = c.y - dy * (R + gap) + sy * off;
-    const bx = tipx - dx * 1.25, by = tipy - dy * 1.25, hw0 = 0.0058, hw1 = 0.0135;
-    const T = P(tipx, tipy), B = P(bx, by);
-    const gr = ctx.createLinearGradient(T[0], T[1], B[0], B[1]);
-    gr.addColorStop(0, '#2d6cb0'); gr.addColorStop(.012, '#f4efe2'); gr.addColorStop(.05, '#e6c58f'); gr.addColorStop(.62, '#d6a766'); gr.addColorStop(.64, '#2a1a12'); gr.addColorStop(1, '#14100c');
-    poly([[tipx + sx * hw0, tipy + sy * hw0], [tipx - sx * hw0, tipy - sy * hw0], [bx - sx * hw1, by - sy * hw1], [bx + sx * hw1, by + sy * hw1]]);
-    ctx.fillStyle = gr; ctx.fill();
-  }
-  function draw() {
-    ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-    ctx.clearRect(0, 0, V.cw, V.ch);
-    drawTable(); drawTrails();
-    S.world.balls.forEach((b, i) => { if (i) drawBall(b, i); }); drawBall(S.world.balls[0], 0);
-    if (S.phase === 'aim') drawAim();
-  }
-
-  /* ---------- loop ---------- */
-  let last = performance.now();
-  function frame(ts) {
-    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
-    if (S.phase === 'run') { advance(dt * S.speed); dirty = true; }
-    if (dirty && V.cw) { draw(); dirty = false; }
-    requestAnimationFrame(frame);
-  }
-
-  /* ---------- wiring ---------- */
-  $('shoot').addEventListener('click', shoot);
-  $('skip').addEventListener('click', skip);
-  $('rRetry').addEventListener('click', retry);
-  $('rNext').addEventListener('click', () => { beginNext(); });
-  $('bRetry').addEventListener('click', retry);
-  $('bNew').addEventListener('click', () => { setLayout(randomLayout()); renderReport(true); });
-  $('bOpen').addEventListener('click', () => { setLayout(openingLayout()); renderReport(true); });
-  [['tAim', 'aim'], ['tTrail', 'trail'], ['tNums', 'nums'], ['tSquirt', 'squirt']].forEach(([id, k]) =>
-    $(id).addEventListener('change', e => { S.set[k] = e.target.checked; dirty = true; }));
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    S.speed = +b.dataset.sp; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  }));
-  document.addEventListener('keydown', e => {
-    const tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'input' && e.target.type === 'range') return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      if (S.phase === 'run') return; if (S.phase === 'done') beginNext();
-      S.fine = Math.max(-3, Math.min(3, S.fine + (e.key === 'ArrowRight' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05)));
-      $('fine').value = S.fine; updateAimOut(); dirty = true; e.preventDefault();
-    } else if ((e.key === ' ' || e.key === 'Enter') && tag !== 'button') { shoot(); e.preventDefault(); }
-    else if (e.key === 'r' || e.key === 'R') retry();
-    else if (e.key === 'n' || e.key === 'N') { setLayout(randomLayout()); renderReport(true); }
-  });
-  mqWide.addEventListener('change', layout);
-  new ResizeObserver(layout).observe($('stage'));
-  window.addEventListener('resize', layout);
-
-  setLayout(openingLayout()); S.aim += 0.05; updateAimOut();
-  renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
-  window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
-  requestAnimationFrame(frame);
-})();
-</script>
-
-</body></html>
+  <section class="intro">
+    <h1><span>Garage</span> <span>Billiards</span></h1>
+    <p class="lead">Three-cushion practice with real spin, real cushions and a shot report in diamonds. Take your diamond system from the garage to the club.</p>
+    <a class="play" href="play.html">Play</a>
+    <p class="hint">Best on a phone held upright.</p>
+    <ul class="feats">
+      <li><h2>Real spin</h2><p>English, draw and follow carry through every cushion and ball, the way they do on a real table.</p></li>
+      <li><h2>Diamond report</h2><p>Each cushion contact is listed in diamonds, so you can check your system against what happened.</p></li>
+      <li><h2>Built for thumbs</h2><p>A big upright table, drag to aim, and one-handed controls for tip, power and shoot.</p></li>
+    </ul>
+    <p class="foot">Garage Billiards. A three-cushion practice game.</p>
+  </section>
+</main>
+</body>
+</html>

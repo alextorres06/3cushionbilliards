@@ -1,4 +1,4 @@
-<title>Cushion Lab</title>
+<title>Play | Garage Billiards</title>
 <meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Works with touch on phones. Similar to a billiards simulator or carom practice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,9 +38,9 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
-.brand h1 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
-.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.home { color: var(--muted); text-decoration: none; font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 8px 4px; }
+.home:hover { color: var(--ink); }
 .stats { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; min-width: 62px; }
 .stat b { display: block; font: 700 18px/1.1 var(--display); letter-spacing: .02em; }
@@ -117,13 +117,27 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
   .pwrlabel b { font-size: 26px; }
   .english .read { font-size: 12px; }
 }
-@media (max-width: 759px) { .power.h { display: none; } .fine { grid-template-columns: 1fr; gap: 2px; } .fine output { text-align: left; } }
+@media (max-width: 759px) {
+  body { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+  .wrap { gap: 8px; }
+  .stage { grid-template-columns: minmax(0, 1fr) 70px; gap: 6px; }
+  .tablewrap { border-radius: 8px; }
+  .controls { gap: 8px; }
+  .power.h { display: none; }
+  .power.v { width: 30px; min-height: 120px; }
+  .pwrlabel { font-size: 10px; } .pwrlabel b { font-size: 15px; }
+  #pwrKmh { display: none; }
+  .english .read { font-size: 10px; min-height: 2.6em; }
+  .shoot { font-size: 15px; padding: 11px 0; letter-spacing: .04em; }
+  .fine { grid-template-columns: 1fr; gap: 2px; } .fine output { text-align: left; }
+  .stat { min-width: 54px; padding: 3px 8px; } .stat b { font-size: 16px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>Cushion Lab</h1><p>Three-cushion physics trainer</p></div>
+    <a class="home" href="index.html">‹ Home</a>
     <div class="stats" aria-label="Session stats">
       <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
       <div class="stat"><b id="sRun">0</b><span>Run</span></div>
@@ -205,7 +219,7 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
   const TONES = [['#ffffff', '#efeadb', '#b9b39e'], ['#fff1a8', '#f0c22b', '#a07808'], ['#ff927a', '#c63a24', '#751808']];
   const DOTCOL = ['#3b4a63', '#6b4e00', '#f6d6cf'];
   const WALL = { left: 'left short rail', right: 'right short rail', bottom: 'bottom long rail', top: 'top long rail' };
-  const MARGIN = 0.13, DIAM_AT = 0.075;
+  const MARGIN_WIDE = 0.13, MARGIN_PORTRAIT = 0.105;
   const DOTS = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
     [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
 
@@ -247,14 +261,15 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
     const col = wrap.parentElement.clientWidth;
     if (!col) return;
     const portrait = !mqWide.matches;
-    const tw = (portrait ? W : L) + 2 * MARGIN, th = (portrait ? L : W) + 2 * MARGIN;
+    const M = portrait ? MARGIN_PORTRAIT : MARGIN_WIDE;
+    const tw = (portrait ? W : L) + 2 * M, th = (portrait ? L : W) + 2 * M;
     const cw = Math.floor(col), ch = Math.round(cw * th / tw);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     tbl.style.width = cw + 'px'; tbl.style.height = ch + 'px';
     tbl.width = Math.round(cw * dpr); tbl.height = Math.round(ch * dpr);
     const s = cw / tw;
-    V = { portrait, s, ox: MARGIN * s, oy: MARGIN * s, cw, ch, dpr };
-    const es = portrait ? 84 : 132;
+    V = { portrait, s, m: M, ox: M * s, oy: M * s, cw, ch, dpr };
+    const es = portrait ? 64 : 132;
     eng.style.width = eng.style.height = es + 'px'; eng.width = eng.height = Math.round(es * dpr);
     dirty = true; drawEnglish(); updatePower();
   }
@@ -498,10 +513,11 @@ input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); heig
       poly([[x - dh, y], [x, y + dh], [x + dh, y], [x, y - dh]]); ctx.fillStyle = '#eadfc6'; ctx.fill();
       if (S.set.nums) { const q = P(x + dx, y + dy); ctx.fillStyle = 'rgba(234,223,198,.7)'; ctx.fillText(label, q[0], q[1]); }
     };
-    ctx.font = '600 ' + Math.max(8, Math.round(s * 0.034)) + 'px Inter, system-ui, sans-serif';
+    ctx.font = '600 ' + Math.max(8, Math.round(s * 0.032)) + 'px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let k = 1; k <= 7; k++) { dia(k * L / 8, -DIAM_AT, k, 0, -0.035); dia(k * L / 8, W + DIAM_AT, k, 0, 0.035); }
-    for (let k = 1; k <= 3; k++) { dia(-DIAM_AT, k * W / 4, k, -0.035, 0); dia(L + DIAM_AT, k * W / 4, k, 0.035, 0); }
+    const da = V.m * 0.58, lo = V.m * 0.27;
+    for (let k = 1; k <= 7; k++) { dia(k * L / 8, -da, k, 0, -lo); dia(k * L / 8, W + da, k, 0, lo); }
+    for (let k = 1; k <= 3; k++) { dia(-da, k * W / 4, k, -lo, 0); dia(L + da, k * W / 4, k, lo, 0); }
   }
   function drawTrails() {
     if (!S.set.trail) return;

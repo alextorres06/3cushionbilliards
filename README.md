@@ -1,11 +1,11 @@
-# 3cushionbilliards
+# Garage Billiards
 
 A three-cushion billiards trainer for phones. The goal is to help players improve their real-life game, so the
 physics aims to behave like a real carom table: spin, cloth friction, ball-to-ball throw and spin-aware cushions.
 
 ## Play the prototype
 
-Open `index.html` in a browser (phone or desktop). Drag on the table to aim, trim with Fine aim, set where the
+Open `index.html` in a browser (phone or desktop) for the intro page, then tap Play. Drag on the table to aim, trim with Fine aim, set where the
 cue tip hits the ball, choose power and shoot. The shot report lists every cushion contact in diamonds.
 
 ## Layout
@@ -14,7 +14,8 @@ cue tip hits the ball, choose power and shoot. The shot report lists every cushi
 | --- | --- |
 | `src/physics.js` | Physics engine, plain math with no dependencies. SI units, 3D ball spin. |
 | `src/game.html` | Game UI template. `/*PHYSICS*/` is replaced with the engine at build time. |
-| `index.html` | Built, self-contained playable page. Rebuild with `python3 tools/build.py`. |
+| `index.html` | Intro page with the garage artwork (hand-written, no build step). |
+| `play.html` | Built, self-contained game page. Rebuild with `python3 tools/build.py`. |
 | `tests/test_physics.js` | Sanity checks. Run with `node tests/test_physics.js`. |
 
 ## Physics model
