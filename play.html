@@ -2,6 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garage Billiards</title>
+<meta name="theme-color" content="#0a1118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garage Billiards">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Play | Garage Billiards</title>
 <meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Plays in landscape on phones with touch controls. Similar to a billiards simulator or carom practice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,6 +199,11 @@ button { cursor: pointer; }
         </div>
       </div>
       <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim; the farther your finger is from the cue ball, the finer the control. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
+    </section>
+    <section class="panel" id="screenPanel">
+      <h3>Full screen</h3>
+      <div class="row"><button class="btn" id="bFull" hidden>Enter full screen</button><button class="btn" id="bInstall" hidden>Install app</button></div>
+      <p class="note" id="fsNote" style="margin:8px 0 0"></p>
     </section>
     <section class="panel">
       <h3>Shot report</h3>
@@ -822,6 +835,35 @@ const Physics = (() => {
   // Landscape only. Browsers allow a lock only in some cases, so a rotate prompt covers the rest.
   document.addEventListener('pointerdown', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, { once: true });
   setLayout(openingLayout()); S.aim += 0.05;
+
+  /* ---------- full screen / install ---------- */
+  (function () {
+    const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+    const root = document.documentElement, note = $('fsNote'), full = $('bFull'), inst = $('bInstall');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+    const inFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const refresh = () => { full.textContent = inFS() ? 'Exit full screen' : 'Enter full screen'; };
+    if (standalone) note.textContent = 'You are already running full screen.';
+    else if (root.requestFullscreen) {
+      full.hidden = false;
+      note.textContent = 'Install the app from your browser menu (Add to Home screen) to always start full screen.';
+      full.addEventListener('click', async () => {
+        try {
+          if (inFS()) { await document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }
+          else { await root.requestFullscreen({ navigationUI: 'hide' }); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {}); closeSheet(); }
+        } catch (err) { note.textContent = 'Your browser would not enter full screen. Try Add to Home screen instead.'; }
+        refresh();
+      });
+      document.addEventListener('fullscreenchange', () => { refresh(); layout(); });
+    } else if (isIOS) {
+      note.textContent = 'Safari cannot hide its toolbar. Tap Share, then Add to Home Screen, and open the game from that icon to play full screen.';
+    } else note.textContent = 'Add this page to your home screen from the browser menu to play full screen.';
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) inst.hidden = false; });
+    inst.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; inst.hidden = true; });
+    window.addEventListener('appinstalled', () => { inst.hidden = true; });
+  })();
+
   renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
   window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
   requestAnimationFrame(frame);
