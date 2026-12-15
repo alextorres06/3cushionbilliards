@@ -5,7 +5,7 @@ physics aims to behave like a real carom table: spin, cloth friction, ball-to-ba
 
 ## Play the prototype
 
-Open `index.html` in a browser (phone or desktop) for the intro page, then tap Play. The game is landscape only: on a phone held upright it asks you to turn it sideways. Drag on the table to aim, trim with Fine aim, set where the
+Open `index.html` in a browser (phone or desktop) for the intro page, then tap Play. The game is landscape only: on a phone held upright it asks you to turn it sideways. Drag on the table to aim, set where the
 cue tip hits the ball, choose power and shoot. The shot report lists every cushion contact in diamonds.
 
 ## Layout
