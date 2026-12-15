@@ -5,7 +5,7 @@ src = open(os.path.join(root, 'src', 'game.html')).read()
 phys = open(os.path.join(root, 'src', 'physics.js')).read()
 phys = re.sub(r"if \(typeof module.*\n?", "", phys)
 out = src.replace('/*PHYSICS*/', phys)
-i = out.index('<div class="wrap">')
+i = out.index('<div class="app"')
 head, body = out[:i], out[i:]
 html = ('<!DOCTYPE html>\n<html lang="en"><head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
