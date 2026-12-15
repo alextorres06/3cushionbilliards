@@ -1,0 +1,628 @@
+<title>Cushion Lab</title>
+<meta name="claude:search" content="A three-cushion carom billiards trainer with real spin, friction and cushion physics. Aim on a 2.84 by 1.42 metre table, set english with the cue tip, choose power and shoot; the shot report shows each cushion contact in diamonds so you can practise the diamond system. Works with touch on phones. Similar to a billiards simulator or carom practice game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: table on the left (rotated upright on phones), controls in a column beside it, drills and the shot report below. */
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --ink: #14202b; --muted: #526272; --line: #d3dbe2;
+  --chip: #e3e9ee; --accent: #8a6410; --accent-ink: #ffffff; --good: #166c45; --bad: #a53d28;
+  --focus: #1f6fb0;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --text: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c141d; --panel: #142030; --ink: #e8eef4; --muted: #96a8b9; --line: #263749;
+    --chip: #1c2c40; --accent: #dcb250; --accent-ink: #1b1303; --good: #53d28f; --bad: #ff8d6e;
+    --focus: #6db6ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c141d; --panel: #142030; --ink: #e8eef4; --muted: #96a8b9; --line: #263749;
+  --chip: #1c2c40; --accent: #dcb250; --accent-ink: #1b1303; --good: #53d28f; --bad: #ff8d6e;
+  --focus: #6db6ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 14px; line-height: 1.45;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.stats { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; min-width: 62px; }
+.stat b { display: block; font: 700 18px/1.1 var(--display); letter-spacing: .02em; }
+.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; align-items: start; }
+.tablecol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tablewrap { position: relative; border-radius: 10px; overflow: hidden; line-height: 0; background: #2d1a10; }
+#table { display: block; touch-action: none; cursor: crosshair; }
+
+.fine { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.fine label { font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fine output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 7.5em; text-align: right; font-size: 13px; }
+input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); height: 28px; }
+
+.status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip.ok { background: color-mix(in srgb, var(--good) 22%, var(--chip)); color: var(--ink); }
+.chip.ok::before { content: "\2713\00a0"; color: var(--good); font-weight: 700; }
+.skip { margin-left: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+
+.controls { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; }
+.power { position: relative; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; touch-action: none; cursor: pointer; overflow: hidden; }
+.power.v { width: 36px; align-self: center; flex: 1; min-height: 150px; }
+.power.h { height: 34px; }
+.power .fill { position: absolute; background: linear-gradient(var(--dir, to top), color-mix(in srgb, var(--accent) 45%, transparent), var(--accent)); }
+.power.v .fill { left: 0; right: 0; bottom: 0; }
+.power.h .fill { left: 0; top: 0; bottom: 0; }
+.power .tick { position: absolute; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.power.v .tick { left: 0; right: 0; height: 1px; }
+.power.h .tick { top: 0; bottom: 0; width: 1px; }
+.pwrlabel { text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pwrlabel b { display: block; color: var(--ink); font: 700 20px/1.1 var(--display); letter-spacing: .02em; }
+
+.english { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.english canvas { touch-action: none; border-radius: 50%; cursor: pointer; }
+.english .read { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; min-height: 2.6em; }
+.shoot { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 8px; font: 700 20px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.shoot:disabled { opacity: .45; cursor: default; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 11px; padding: 2px; }
+
+.result { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left-width: 5px;
+  border-radius: 12px; padding: 10px 14px; }
+.result.good { border-left-color: var(--good); } .result.bad { border-left-color: var(--bad); }
+.result h2 { margin: 0; font: 700 26px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.result.good h2 { color: var(--good); } .result.bad h2 { color: var(--bad); }
+.result p { margin: 4px 0 10px; font-size: 13px; }
+.result .btns { display: flex; gap: 8px; }
+.result .btns button { flex: 1; border-radius: 8px; padding: 8px 6px; border: 1px solid var(--line); background: var(--chip); font-weight: 600; }
+.result .btns button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.panel h3 { margin: 0 0 8px; font: 700 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--accent); margin: 0; width: 16px; height: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--chip); padding: 7px 12px; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.report { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.report li { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; }
+.report .n { font: 700 14px var(--display); color: var(--accent); text-align: center; }
+.report .empty { display: block; }
+.report .empty, .note { color: var(--muted); font-size: 12px; }
+.report b { font-variant-numeric: tabular-nums; }
+
+@media (min-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+  .controls { gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .power.v { display: none; } .power.h { display: block; }
+  .pwrlabel b { font-size: 26px; }
+  .english .read { font-size: 12px; }
+}
+@media (max-width: 759px) { .power.h { display: none; } .fine { grid-template-columns: 1fr; gap: 2px; } .fine output { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Cushion Lab</h1><p>Three-cushion physics trainer</p></div>
+    <div class="stats" aria-label="Session stats">
+      <div class="stat"><b id="sPts">0/0</b><span>Points</span></div>
+      <div class="stat"><b id="sRun">0</b><span>Run</span></div>
+      <div class="stat"><b id="sBest">0</b><span>Best run</span></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="tablecol">
+      <div class="tablewrap" id="tablewrap">
+        <canvas id="table" aria-label="Billiards table. Drag to aim the cue ball."></canvas>
+      </div>
+      <div class="result" id="result" hidden role="status">
+        <h2 id="rTitle"></h2><p id="rText"></p>
+        <div class="btns"><button id="rRetry">Retry shot</button><button id="rNext" class="primary">Next shot</button></div>
+      </div>
+      <div class="status"><span id="status" aria-live="polite" style="display:contents"></span><button class="skip" id="skip" hidden>Skip to end</button></div>
+      <div class="fine">
+        <label for="fine">Fine aim</label>
+        <input id="fine" type="range" min="-3" max="3" step="0.01" value="0">
+        <output id="aimOut" for="fine"></output>
+      </div>
+    </div>
+
+    <aside class="controls" aria-label="Shot controls">
+      <div class="power v" id="powerV" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+      <div class="pwrlabel"><b id="pwrNum"></b><span id="pwrKmh"></span></div>
+      <div class="power h" id="powerH" role="slider" tabindex="0" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+      <div class="english">
+        <canvas id="english" aria-label="Cue tip position on the cue ball"></canvas>
+        <div class="read" id="engRead"></div>
+        <button class="link" id="engCenter">Centre hit</button>
+      </div>
+      <button class="shoot" id="shoot">Shoot</button>
+    </aside>
+  </main>
+
+  <div class="panels">
+    <section class="panel">
+      <h3>Practice</h3>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" id="bRetry">Retry same shot</button>
+        <button class="btn" id="bNew">New layout</button>
+        <button class="btn" id="bOpen">Opening position</button>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <label class="toggle"><input type="checkbox" id="tAim" checked> Aim line</label>
+        <label class="toggle"><input type="checkbox" id="tTrail" checked> Path trail</label>
+        <label class="toggle"><input type="checkbox" id="tNums" checked> Diamond numbers</label>
+        <label class="toggle"><input type="checkbox" id="tSquirt" checked> Cue deflection</label>
+      </div>
+      <div class="row" style="align-items:center">
+        <span class="note">Playback</span>
+        <div class="seg" role="group" aria-label="Playback speed">
+          <button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+      <p class="note" style="margin:10px 0 0">Turn off the aim line to practise reading the shot yourself. Drag on the table to aim, then trim with Fine aim. Keys: arrows aim, Space shoots, R retries, N new layout.</p>
+    </section>
+    <section class="panel">
+      <h3>Shot report</h3>
+      <ol class="report" id="report"><li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li></ol>
+      <p class="note" style="margin:10px 0 0">Diamonds are counted from the left corner on the long rails (0 to 8) and from the bottom corner on the short rails (0 to 4). Three cushions must be touched before the second ball.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+/*PHYSICS*/
+</script>
+<script>
+(() => {
+  'use strict';
+  const { C } = Physics, L = C.L, W = C.W, R = C.R;
+  const $ = id => document.getElementById(id);
+  const tbl = $('table'), ctx = tbl.getContext('2d');
+  const eng = $('english'), ectx = eng.getContext('2d');
+  const NAMES = ['White', 'Yellow', 'Red'];
+  const TONES = [['#ffffff', '#efeadb', '#b9b39e'], ['#fff1a8', '#f0c22b', '#a07808'], ['#ff927a', '#c63a24', '#751808']];
+  const DOTCOL = ['#3b4a63', '#6b4e00', '#f6d6cf'];
+  const WALL = { left: 'left short rail', right: 'right short rail', bottom: 'bottom long rail', top: 'top long rail' };
+  const MARGIN = 0.13, DIAM_AT = 0.075;
+  const DOTS = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
+    [.577, .577, .577], [-.577, .577, .577], [.577, -.577, .577], [-.577, -.577, .577]];
+
+  const S = {
+    phase: 'aim', world: null, start: null, aim: 0, fine: 0, power: 0.38, a: 0, b: 0,
+    trail: [[], [], []], marks: [], rec: null, speed: 1, lastSample: 0, evIdx: 0,
+    set: { aim: true, trail: true, nums: true, squirt: true },
+    stats: { att: 0, pts: 0, run: 0, best: 0 }
+  };
+  try { const s = JSON.parse(localStorage.getItem('cushionlab.stats')); if (s && typeof s.att === 'number') S.stats = s; } catch (e) {}
+  const saveStats = () => { try { localStorage.setItem('cushionlab.stats', JSON.stringify(S.stats)); } catch (e) {} };
+
+  /* ---------- layouts ---------- */
+  function openingLayout() { return [[L * 0.25, W / 2 - 0.155], [L * 0.25, W / 2], [L * 0.75, W / 2]]; }
+  function randomLayout() {
+    for (let k = 0; k < 500; k++) {
+      const p = [0, 1, 2].map(() => [R * 4 + Math.random() * (L - 8 * R), R * 4 + Math.random() * (W - 8 * R)]);
+      let ok = true;
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]) < 0.28) ok = false;
+      if (ok) return p;
+    }
+    return openingLayout();
+  }
+  function setLayout(pos, aimAtYellow) {
+    S.start = pos.map(p => p.slice());
+    S.world = Physics.create(pos);
+    S.trail = [[], [], []]; S.marks = []; S.rec = null; S.phase = 'aim';
+    const [w, y] = [pos[0], pos[1]];
+    S.aim = Math.atan2(y[1] - w[1], y[0] - w[0]); S.fine = 0; $('fine').value = 0;
+    hideResult(); updateStatus(); updateAimOut(); dirty = true;
+  }
+
+  /* ---------- view ---------- */
+  const mqWide = window.matchMedia('(min-width: 760px)');
+  let V = { portrait: false, s: 1, ox: 0, oy: 0, cw: 0, ch: 0, dpr: 1 };
+  let dirty = true;
+  function layout() {
+    const wrap = $('tablewrap');
+    const col = wrap.parentElement.clientWidth;
+    if (!col) return;
+    const portrait = !mqWide.matches;
+    const tw = (portrait ? W : L) + 2 * MARGIN, th = (portrait ? L : W) + 2 * MARGIN;
+    const cw = Math.floor(col), ch = Math.round(cw * th / tw);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    tbl.style.width = cw + 'px'; tbl.style.height = ch + 'px';
+    tbl.width = Math.round(cw * dpr); tbl.height = Math.round(ch * dpr);
+    const s = cw / tw;
+    V = { portrait, s, ox: MARGIN * s, oy: MARGIN * s, cw, ch, dpr };
+    const es = portrait ? 84 : 132;
+    eng.style.width = eng.style.height = es + 'px'; eng.width = eng.height = Math.round(es * dpr);
+    dirty = true; drawEnglish(); updatePower();
+  }
+  const P = (x, y) => V.portrait ? [V.ox + (W - y) * V.s, V.oy + (L - x) * V.s] : [V.ox + x * V.s, V.oy + (W - y) * V.s];
+  const unP = (sx, sy) => V.portrait ? { x: L - (sy - V.oy) / V.s, y: W - (sx - V.ox) / V.s } : { x: (sx - V.ox) / V.s, y: W - (sy - V.oy) / V.s };
+
+  /* ---------- aiming ---------- */
+  const aimAngle = () => S.aim + S.fine * Math.PI / 180;
+  const speedOf = p => 0.4 + 8.1 * Math.pow(p, 1.7);
+  function updateAimOut() {
+    let d = (S.aim * 180 / Math.PI) % 360; if (d < 0) d += 360;
+    $('aimOut').textContent = (d + S.fine).toFixed(2) + '°';
+  }
+  function pointerWorld(e) {
+    const r = tbl.getBoundingClientRect();
+    return unP(e.clientX - r.left, e.clientY - r.top);
+  }
+  let dragging = false;
+  function aimFrom(e) {
+    if (S.phase === 'run') return;
+    const q = pointerWorld(e), c = S.world.balls[0];
+    if (Math.hypot(q.x - c.x, q.y - c.y) < 4 * R) return;
+    if (S.phase === 'done') beginNext();
+    S.aim = Math.atan2(q.y - c.y, q.x - c.x); updateAimOut(); dirty = true;
+  }
+  tbl.addEventListener('pointerdown', e => { dragging = true; tbl.setPointerCapture(e.pointerId); aimFrom(e); });
+  tbl.addEventListener('pointermove', e => { if (dragging) aimFrom(e); });
+  tbl.addEventListener('pointerup', () => { dragging = false; });
+  tbl.addEventListener('pointercancel', () => { dragging = false; });
+  $('fine').addEventListener('input', e => { if (S.phase === 'done') beginNext(); S.fine = parseFloat(e.target.value); updateAimOut(); dirty = true; });
+
+  /* ---------- power ---------- */
+  function updatePower() {
+    const p = S.power, pct = Math.round(p * 100), sp = speedOf(p);
+    for (const el of [$('powerV'), $('powerH')]) {
+      const f = el.firstElementChild;
+      if (el.classList.contains('v')) { f.style.height = pct + '%'; f.style.width = ''; } else { f.style.width = pct + '%'; f.style.height = ''; }
+      el.setAttribute('aria-valuenow', pct);
+    }
+    $('pwrNum').textContent = sp.toFixed(1) + ' m/s';
+    $('pwrKmh').textContent = pct + '% · ' + (sp * 3.6).toFixed(0) + ' km/h';
+    dirty = true;
+  }
+  function bindPower(el) {
+    let on = false;
+    const set = e => {
+      const r = el.getBoundingClientRect();
+      const vertical = el.classList.contains('v');
+      const t = vertical ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+      S.power = Math.min(1, Math.max(0.02, t)); if (S.phase === 'done') beginNext(); updatePower();
+    };
+    el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); set(e); });
+    el.addEventListener('pointermove', e => { if (on) set(e); });
+    el.addEventListener('pointerup', () => { on = false; });
+    el.addEventListener('pointercancel', () => { on = false; });
+    el.addEventListener('keydown', e => {
+      const k = { ArrowUp: .02, ArrowRight: .02, ArrowDown: -.02, ArrowLeft: -.02 }[e.key];
+      if (k) { e.preventDefault(); e.stopPropagation(); S.power = Math.min(1, Math.max(0.02, S.power + k)); updatePower(); }
+    });
+  }
+  bindPower($('powerV')); bindPower($('powerH'));
+  [0.25, 0.5, 0.75].forEach(f => ['powerV', 'powerH'].forEach(id => {
+    const t = document.createElement('div'); t.className = 'tick'; t.dataset.f = f; $(id).appendChild(t);
+    if (id === 'powerV') t.style.bottom = f * 100 + '%'; else t.style.left = f * 100 + '%';
+  }));
+
+  /* ---------- english (cue tip position) ---------- */
+  const LIM = 0.5;
+  function drawEnglish() {
+    const w = eng.width, c = w / 2, r = w / 2 - 3 * V.dpr;
+    ectx.clearRect(0, 0, w, w);
+    const g = ectx.createRadialGradient(c - r * .3, c - r * .35, r * .1, c, c, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#efeadb'); g.addColorStop(1, '#b9b39e');
+    ectx.fillStyle = g; ectx.beginPath(); ectx.arc(c, c, r, 0, 7); ectx.fill();
+    ectx.strokeStyle = 'rgba(40,50,70,.35)'; ectx.lineWidth = V.dpr;
+    ectx.beginPath(); ectx.moveTo(c - r, c); ectx.lineTo(c + r, c); ectx.moveTo(c, c - r); ectx.lineTo(c, c + r); ectx.stroke();
+    ectx.setLineDash([4 * V.dpr, 3 * V.dpr]); ectx.strokeStyle = 'rgba(165,61,40,.8)';
+    ectx.beginPath(); ectx.arc(c, c, r * LIM, 0, 7); ectx.stroke(); ectx.setLineDash([]);
+    ectx.fillStyle = '#1a60a8'; ectx.strokeStyle = '#fff'; ectx.lineWidth = 1.5 * V.dpr;
+    ectx.beginPath(); ectx.arc(c + S.a * r, c - S.b * r, Math.max(4, r * 0.12), 0, 7); ectx.fill(); ectx.stroke();
+    const mm = v => Math.round(Math.abs(v) * R * 1000);
+    const side = mm(S.a) < 1 ? 'no side' : mm(S.a) + ' mm ' + (S.a > 0 ? 'right' : 'left');
+    const hi = mm(S.b) < 1 ? 'centre height' : mm(S.b) + ' mm ' + (S.b > 0 ? 'high' : 'low');
+    $('engRead').innerHTML = side + '<br>' + hi;
+  }
+  let engDrag = false;
+  function engSet(e) {
+    const rc = eng.getBoundingClientRect(), r = rc.width / 2 - 3;
+    let a = (e.clientX - rc.left - rc.width / 2) / r, b = -(e.clientY - rc.top - rc.height / 2) / r;
+    const m = Math.hypot(a, b); if (m > LIM) { a *= LIM / m; b *= LIM / m; }
+    if (m < 0.05) { a = 0; b = 0; }
+    S.a = a; S.b = b; if (S.phase === 'done') beginNext(); drawEnglish();
+  }
+  eng.addEventListener('pointerdown', e => { engDrag = true; eng.setPointerCapture(e.pointerId); engSet(e); });
+  eng.addEventListener('pointermove', e => { if (engDrag) engSet(e); });
+  eng.addEventListener('pointerup', () => { engDrag = false; });
+  eng.addEventListener('pointercancel', () => { engDrag = false; });
+  $('engCenter').addEventListener('click', () => { S.a = 0; S.b = 0; drawEnglish(); });
+
+  /* ---------- shot flow ---------- */
+  function beginNext() {   // accept where the balls stopped as the new starting layout
+    const pos = S.world.balls.map(b => [b.x, b.y]);
+    S.start = pos; S.world = Physics.create(pos);
+    S.trail = [[], [], []]; S.marks = []; S.phase = 'aim'; hideResult(); updateStatus(); dirty = true;
+  }
+  function shoot() {
+    if (S.phase === 'run') return;
+    if (S.phase === 'done') beginNext();
+    S.start = S.world.balls.map(b => [b.x, b.y]);
+    S.world = Physics.create(S.start);
+    const w = S.world;
+    Physics.strike(w.balls[0], aimAngle(), Physics.cueSpeedFor(speedOf(S.power)), S.a * R, S.b * R, S.set.squirt);
+    S.trail = [[], [], []]; S.marks = []; S.evIdx = 0; S.lastSample = -1;
+    S.rec = { cushions: 0, hit: [], decided: false, point: false, log: [], reason: '' };
+    S.phase = 'run'; hideResult(); sample(true); updateStatus(); renderReport(); $('shoot').disabled = true; dirty = true;
+  }
+  function retry() { setLayoutKeepAim(S.start); }
+  function setLayoutKeepAim(pos) {
+    const keep = [S.aim, S.fine];
+    setLayout(pos); S.aim = keep[0]; S.fine = keep[1]; $('fine').value = S.fine; updateAimOut();
+    $('shoot').disabled = false; renderReport(true);
+  }
+  function sample(force) {
+    const w = S.world;
+    if (!force && w.t - S.lastSample < 0.008) return;
+    S.lastSample = w.t;
+    w.balls.forEach((b, i) => {
+      const t = S.trail[i], l = t[t.length - 1];
+      if (!l || Math.hypot(b.x - l[0], b.y - l[1]) > 0.002) t.push([b.x, b.y]);
+    });
+  }
+  const diamond = (wall, x, y) => (wall === 'bottom' || wall === 'top') ? x / (L / 8) : y / (W / 4);
+  function processEvents() {
+    const w = S.world, rec = S.rec;
+    for (; S.evIdx < w.events.length; S.evIdx++) {
+      const e = w.events[S.evIdx];
+      if (e.type === 'cushion' && e.ball === 0) {
+        rec.cushions++;
+        const d = diamond(e.wall, e.x, e.y);
+        rec.log.push({ k: 'c', n: rec.cushions, wall: e.wall, d });
+        S.marks.push({ n: rec.cushions, wall: e.wall, x: e.x, y: e.y });
+      } else if (e.type === 'ball' && (e.a === 0 || e.b === 0)) {
+        const o = e.a === 0 ? e.b : e.a;
+        if (rec.hit.includes(o)) continue;
+        rec.hit.push(o);
+        rec.log.push({ k: 'b', o, c: rec.cushions });
+        S.marks.push({ o, x: e.x, y: e.y });
+        if (rec.hit.length === 2 && !rec.decided) {
+          rec.decided = true; rec.cushAt = rec.cushions; rec.point = rec.cushions >= 3;
+          rec.reason = rec.point ? '' : 'The second ball was touched after ' + rec.cushions + ' cushion' + (rec.cushions === 1 ? '' : 's') + '. It needs 3.';
+        }
+      }
+    }
+  }
+  function advance(simDt) {
+    const w = S.world, h = 0.0005, n = Math.max(1, Math.ceil(simDt / h));
+    for (let i = 0; i < n; i++) {
+      Physics.step(w, h); processEvents(); sample();
+      if (!Physics.anyMoving(w)) { w.balls.forEach(b => Physics.spinRot(b, 0)); finish(); return; }
+    }
+    w.balls.forEach(b => Physics.spinRot(b, n * h));
+    updateStatus();
+  }
+  function finish() {
+    const rec = S.rec; S.phase = 'done'; sample(true);
+    if (!rec.decided) {
+      rec.reason = rec.hit.length === 0 ? 'The cue ball did not touch either ball.' :
+        'The cue ball only touched the ' + NAMES[rec.hit[0]].toLowerCase() + ' ball. It must touch both.';
+    }
+    const st = S.stats; st.att++;
+    if (rec.point) { st.pts++; st.run++; st.best = Math.max(st.best, st.run); } else st.run = 0;
+    saveStats(); renderStats(); updateStatus(); renderReport();
+    $('shoot').disabled = false;
+    const box = $('result'); box.className = 'result ' + (rec.point ? 'good' : 'bad');
+    $('rTitle').textContent = rec.point ? 'Point' : 'No point';
+    $('rText').textContent = rec.point
+      ? NAMES[rec.hit[0]] + ' first, then ' + NAMES[rec.hit[1]] + ' after ' + rec.cushAt + ' cushions.'
+      : rec.reason;
+    $('rNext').className = rec.point ? 'primary' : ''; $('rRetry').className = rec.point ? '' : 'primary';
+    box.hidden = false; dirty = true;
+  }
+  function skip() {
+    if (S.phase !== 'run') return;
+    for (let i = 0; i < 200000 && S.phase === 'run'; i++) advance(0.0005);
+    dirty = true;
+  }
+  const hideResult = () => { $('result').hidden = true; $('shoot').disabled = false; };
+
+  /* ---------- text panels ---------- */
+  function renderStats() {
+    const s = S.stats; $('sPts').textContent = s.pts + '/' + s.att; $('sRun').textContent = s.run; $('sBest').textContent = s.best;
+  }
+  let statusKey = '';
+  function updateStatus() {
+    const rec = S.rec, el = $('status');
+    $('skip').hidden = S.phase !== 'run';
+    const n = rec ? rec.cushions : 0, h1 = !!(rec && rec.hit.includes(1)), h2 = !!(rec && rec.hit.includes(2));
+    const key = n + '|' + h1 + '|' + h2;
+    if (key === statusKey) return;
+    statusKey = key; el.textContent = '';
+    const add = (t, ok) => { const c = document.createElement('span'); c.className = 'chip' + (ok ? ' ok' : ''); c.textContent = t; el.appendChild(c); };
+    add('Cushions ' + n + ' / 3', n >= 3);
+    add('Yellow' + (h1 ? ' touched' : ''), h1);
+    add('Red' + (h2 ? ' touched' : ''), h2);
+  }
+  function renderReport(clear) {
+    const ol = $('report'); ol.textContent = '';
+    const rec = S.rec;
+    if (clear || !rec) { ol.innerHTML = '<li class="empty"><span></span><span>Take a shot. Each cushion contact is listed here in diamonds, so you can compare it with your diamond system.</span></li>'; return; }
+    const li = (n, html) => { const e = document.createElement('li'); e.innerHTML = '<span class="n">' + n + '</span><span>' + html + '</span>'; ol.appendChild(e); };
+    const e0 = S.world.events.length;
+    li('•', 'Shot: <b>' + (speedOf(S.power)).toFixed(1) + ' m/s</b>, ' + (S.a === 0 && S.b === 0 ? 'centre ball' : 'tip ' + Math.round(Math.abs(S.a) * R * 1000) + ' mm ' + (S.a > 0 ? 'right' : S.a < 0 ? 'left' : '') + (S.b ? ' ' + Math.round(Math.abs(S.b) * R * 1000) + ' mm ' + (S.b > 0 ? 'high' : 'low') : '')));
+    rec.log.forEach(l => {
+      if (l.k === 'c') li(l.n, 'Cushion on the <b>' + WALL[l.wall] + '</b>, diamond <b>' + l.d.toFixed(1) + '</b>');
+      else li('●', 'Touched the <b>' + NAMES[l.o].toLowerCase() + '</b> ball after ' + l.c + ' cushion' + (l.c === 1 ? '' : 's'));
+    });
+    if (S.phase === 'done') li(S.rec.point ? '✓' : '✗', S.rec.point ? 'Scored.' : rec.reason);
+  }
+
+  /* ---------- drawing ---------- */
+  function poly(pts) { ctx.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+  const rectW = (x0, y0, x1, y1) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+  function drawTable() {
+    const s = V.s;
+    const wood = ctx.createLinearGradient(0, 0, V.cw, V.ch);
+    wood.addColorStop(0, '#4d3020'); wood.addColorStop(.5, '#38210f'); wood.addColorStop(1, '#2b180c');
+    ctx.fillStyle = wood; ctx.fillRect(0, 0, V.cw, V.ch);
+    const cu = 0.04;
+    rectW(-cu, -cu, L + cu, W + cu); ctx.fillStyle = '#144a70'; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const c0 = P(L / 2, W / 2), cloth = ctx.createRadialGradient(c0[0], c0[1], 10, c0[0], c0[1], Math.max(V.cw, V.ch) * .7);
+    cloth.addColorStop(0, '#2b80b5'); cloth.addColorStop(1, '#1b5f8c');
+    rectW(0, 0, L, W); ctx.fillStyle = cloth; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.stroke();
+    // spots
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    [0.25, 0.5, 0.75].forEach(f => { const q = P(L * f, W / 2); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(1.5, s * 0.006), 0, 7); ctx.fill(); });
+    // diamonds
+    const dh = 0.013;
+    const dia = (x, y, label, dx, dy) => {
+      poly([[x - dh, y], [x, y + dh], [x + dh, y], [x, y - dh]]); ctx.fillStyle = '#eadfc6'; ctx.fill();
+      if (S.set.nums) { const q = P(x + dx, y + dy); ctx.fillStyle = 'rgba(234,223,198,.7)'; ctx.fillText(label, q[0], q[1]); }
+    };
+    ctx.font = '600 ' + Math.max(8, Math.round(s * 0.034)) + 'px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let k = 1; k <= 7; k++) { dia(k * L / 8, -DIAM_AT, k, 0, -0.035); dia(k * L / 8, W + DIAM_AT, k, 0, 0.035); }
+    for (let k = 1; k <= 3; k++) { dia(-DIAM_AT, k * W / 4, k, -0.035, 0); dia(L + DIAM_AT, k * W / 4, k, 0.035, 0); }
+  }
+  function drawTrails() {
+    if (!S.set.trail) return;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    [2, 1, 0].forEach(i => {
+      const t = S.trail[i]; if (t.length < 2) return;
+      ctx.beginPath(); t.forEach((p, k) => { const q = P(p[0], p[1]); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+      ctx.strokeStyle = i === 0 ? 'rgba(255,255,255,.75)' : TONES[i][1] + '99'; ctx.lineWidth = i === 0 ? 2.2 : 1.6; ctx.stroke();
+    });
+    S.marks.forEach(m => {
+      if (m.n) {
+        const x = m.wall === 'left' ? 0 : m.wall === 'right' ? L : m.x, y = m.wall === 'bottom' ? 0 : m.wall === 'top' ? W : m.y;
+        const q = P(x, y), r = Math.max(7, V.s * 0.028);
+        ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = '#d9ae4a'; ctx.fill();
+        ctx.fillStyle = '#1b1303'; ctx.font = '700 ' + Math.round(r * 1.25) + 'px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(m.n, q[0], q[1] + 0.5);
+      } else {
+        const q = P(m.x, m.y); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(4, V.s * 0.014), 0, 7);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+  }
+  function drawBall(b, i) {
+    const s = V.s, r = R * s, c = P(b.x, b.y), t = TONES[i];
+    const sh = ctx.createRadialGradient(c[0] + r * .3, c[1] + r * .4, r * .2, c[0] + r * .3, c[1] + r * .4, r * 1.35);
+    sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(c[0] + r * .3, c[1] + r * .4, r * 1.35, 0, 7); ctx.fill();
+    const g = ctx.createRadialGradient(c[0] - r * .35, c[1] - r * .4, r * .1, c[0], c[1], r);
+    g.addColorStop(0, t[0]); g.addColorStop(.55, t[1]); g.addColorStop(1, t[2]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.fill();
+    const M = b.rot;
+    DOTS.forEach((d, k) => {
+      const wz = M[6] * d[0] + M[7] * d[1] + M[8] * d[2];
+      if (wz < 0.05) return;
+      const wx = M[0] * d[0] + M[1] * d[1] + M[2] * d[2], wy = M[3] * d[0] + M[4] * d[1] + M[5] * d[2];
+      const q = P(b.x + R * wx, b.y + R * wy);
+      ctx.beginPath(); ctx.arc(q[0], q[1], r * (k === 0 ? 0.17 : 0.1) * (0.35 + 0.65 * wz), 0, 7);
+      ctx.fillStyle = DOTCOL[i]; ctx.globalAlpha = k === 0 ? 0.95 : 0.7; ctx.fill(); ctx.globalAlpha = 1;
+    });
+    ctx.beginPath(); ctx.arc(c[0] - r * .38, c[1] - r * .42, r * .2, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+  }
+  function drawAim() {
+    const w = S.world, c = w.balls[0], ang = aimAngle(), dx = Math.cos(ang), dy = Math.sin(ang);
+    let tMin = 1e9, hitBall = -1;
+    const wallT = (p, d, lo, hi) => d > 1e-9 ? (hi - p) / d : d < -1e-9 ? (lo - p) / d : 1e9;
+    tMin = Math.min(wallT(c.x, dx, R, L - R), wallT(c.y, dy, R, W - R));
+    for (let k = 1; k < 3; k++) {
+      const q = w.balls[k], fx = c.x - q.x, fy = c.y - q.y, bb = fx * dx + fy * dy, cc = fx * fx + fy * fy - 4 * R * R, disc = bb * bb - cc;
+      if (disc >= 0) { const t = -bb - Math.sqrt(disc); if (t > 0 && t < tMin) { tMin = t; hitBall = k; } }
+    }
+    const e = P(c.x + dx * tMin, c.y + dy * tMin);
+    if (S.set.aim) {
+      const a = P(c.x, c.y);
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(e[0], e[1], R * V.s, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
+      if (hitBall > 0) {
+        const q = w.balls[hitBall], gx = c.x + dx * tMin, gy = c.y + dy * tMin, nx = (q.x - gx) / (2 * R), ny = (q.y - gy) / (2 * R);
+        const p0 = P(q.x, q.y), p1 = P(q.x + nx * 0.35, q.y + ny * 0.35);
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = TONES[hitBall][1]; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    // cue stick, pulled back by power, shifted by tip offset
+    const sx = dy, sy = -dx, gap = 0.012 + S.power * 0.1, off = S.a * R;
+    const tipx = c.x - dx * (R + gap) + sx * off, tipy = c.y - dy * (R + gap) + sy * off;
+    const bx = tipx - dx * 1.25, by = tipy - dy * 1.25, hw0 = 0.0058, hw1 = 0.0135;
+    const T = P(tipx, tipy), B = P(bx, by);
+    const gr = ctx.createLinearGradient(T[0], T[1], B[0], B[1]);
+    gr.addColorStop(0, '#2d6cb0'); gr.addColorStop(.012, '#f4efe2'); gr.addColorStop(.05, '#e6c58f'); gr.addColorStop(.62, '#d6a766'); gr.addColorStop(.64, '#2a1a12'); gr.addColorStop(1, '#14100c');
+    poly([[tipx + sx * hw0, tipy + sy * hw0], [tipx - sx * hw0, tipy - sy * hw0], [bx - sx * hw1, by - sy * hw1], [bx + sx * hw1, by + sy * hw1]]);
+    ctx.fillStyle = gr; ctx.fill();
+  }
+  function draw() {
+    ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    ctx.clearRect(0, 0, V.cw, V.ch);
+    drawTable(); drawTrails();
+    S.world.balls.forEach((b, i) => { if (i) drawBall(b, i); }); drawBall(S.world.balls[0], 0);
+    if (S.phase === 'aim') drawAim();
+  }
+
+  /* ---------- loop ---------- */
+  let last = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    if (S.phase === 'run') { advance(dt * S.speed); dirty = true; }
+    if (dirty && V.cw) { draw(); dirty = false; }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- wiring ---------- */
+  $('shoot').addEventListener('click', shoot);
+  $('skip').addEventListener('click', skip);
+  $('rRetry').addEventListener('click', retry);
+  $('rNext').addEventListener('click', () => { beginNext(); });
+  $('bRetry').addEventListener('click', retry);
+  $('bNew').addEventListener('click', () => { setLayout(randomLayout()); renderReport(true); });
+  $('bOpen').addEventListener('click', () => { setLayout(openingLayout()); renderReport(true); });
+  [['tAim', 'aim'], ['tTrail', 'trail'], ['tNums', 'nums'], ['tSquirt', 'squirt']].forEach(([id, k]) =>
+    $(id).addEventListener('change', e => { S.set[k] = e.target.checked; dirty = true; }));
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    S.speed = +b.dataset.sp; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' && e.target.type === 'range') return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (S.phase === 'run') return; if (S.phase === 'done') beginNext();
+      S.fine = Math.max(-3, Math.min(3, S.fine + (e.key === 'ArrowRight' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05)));
+      $('fine').value = S.fine; updateAimOut(); dirty = true; e.preventDefault();
+    } else if ((e.key === ' ' || e.key === 'Enter') && tag !== 'button') { shoot(); e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R') retry();
+    else if (e.key === 'n' || e.key === 'N') { setLayout(randomLayout()); renderReport(true); }
+  });
+  mqWide.addEventListener('change', layout);
+  new ResizeObserver(layout).observe($('stage'));
+  window.addEventListener('resize', layout);
+
+  setLayout(openingLayout()); S.aim += 0.05; updateAimOut();
+  renderStats(); updateStatus(); layout(); updatePower(); drawEnglish();
+  window.cushionLab = { S, shoot, setLayout, finish, advance, skip };
+  requestAnimationFrame(frame);
+})();
+</script>
