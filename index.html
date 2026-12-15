@@ -43,6 +43,17 @@ h1 span { display: block; }
   box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 30px rgba(255,179,71,.35), 0 0 0 6px rgba(10,17,24,.35); transition: transform .12s ease, box-shadow .12s ease; }
 .play:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 36px rgba(255,179,71,.5), 0 0 0 6px rgba(10,17,24,.35); }
 .play:active { transform: translateY(0); }
+.actions { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+button.play { border: 0; cursor: pointer; }
+.add { background: rgba(10,17,24,.72); color: var(--ink); border: 1px solid rgba(242,236,222,.45); border-radius: 12px; padding: 12px 22px; font: 600 15px/1 var(--text);
+  cursor: pointer; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.add[hidden] { display: none; }
+.help { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4,8,14,.78); padding: 20px; z-index: 5; }
+.help[hidden] { display: none; }
+.help .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; max-width: 420px; width: 100%; display: grid; gap: 14px; }
+.help h2 { margin: 0; font: 400 20px/1.2 var(--sign); letter-spacing: .04em; text-transform: uppercase; color: var(--lamp); }
+.help p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.5; }
+.help .play { max-width: none; font-size: 22px; padding: 12px; }
 
 /* Wide screens: title and Play stack on the left wall, over a soft scrim */
 @media (min-aspect-ratio: 1/1) {
@@ -50,6 +61,7 @@ h1 span { display: block; }
     padding-left: max(5vw, env(safe-area-inset-left, 0px)); padding-right: 40vw;
     background: linear-gradient(to right, rgba(6,10,15,.82) 0%, rgba(6,10,15,.6) 45%, rgba(6,10,15,0) 75%); }
   h1 { font-size: clamp(30px, 6.2vw, 80px); }
+  .actions { align-items: flex-start; width: auto; }
   .play { width: auto; min-width: 200px; max-width: none; padding: 14px 40px; font-size: clamp(20px, 3.2vw, 30px); }
 }
 @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
@@ -224,9 +236,41 @@ h1 span { display: block; }
     </svg>
   <div class="overlay">
     <h1><span>Garage</span> <span>Billiards</span></h1>
-    <a class="play" href="play.html">Play</a>
+    <div class="actions">
+      <a class="play" href="play.html">Play</a>
+      <button class="add" id="addBtn" type="button">Add to Home Screen</button>
+    </div>
+  </div>
+  <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="card">
+      <h2 id="helpTitle">Add to Home Screen</h2>
+      <p id="helpText"></p>
+      <button class="play" id="helpClose" type="button">Got it</button>
+    </div>
   </div>
   </section>
 </main>
+<script>
+(function () {
+  var btn = document.getElementById('addBtn'), help = document.getElementById('help'), txt = document.getElementById('helpText');
+  var standalone = (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) { btn.hidden = true; return; }
+  var ua = navigator.userAgent, deferred = null;
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  function show(t) { txt.textContent = t; help.hidden = false; document.getElementById('helpClose').focus(); }
+  btn.addEventListener('click', function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+    if (ios) show('Tap the Share button at the bottom of Safari, then choose Add to Home Screen. Open Garage Billiards from the new icon to play full screen.');
+    else if (android) show('Open the browser menu (the three dots), then choose Install app or Add to Home screen. Open Garage Billiards from the new icon to play full screen.');
+    else show('In your browser, open the menu or the address bar install icon and choose Install or Add to Home screen.');
+  });
+  document.getElementById('helpClose').addEventListener('click', function () { help.hidden = true; btn.focus(); });
+  help.addEventListener('click', function (e) { if (e.target === help) help.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') help.hidden = true; });
+})();
+</script>
 </body>
 </html>
